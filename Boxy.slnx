@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/backend/">
+    <Project Path="backend/Boxy.Api/Boxy.Api.csproj" />
+    <Project Path="backend/Boxy.Data/Boxy.Data.csproj" />
+    <Project Path="backend/Boxy.Services/Boxy.Services.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Boxy.Tests/Boxy.Tests.csproj" />
+  </Folder>
+</Solution>

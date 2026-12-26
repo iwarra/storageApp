@@ -1,0 +1,8 @@
+**/bin/
+**/obj/
+**/Dockerfile
+.dockerignore
+.env
+frontend/
+docs/
+tests/

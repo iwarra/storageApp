@@ -1,0 +1,12 @@
+.env
+bin/
+obj/
+node_modules
+.claude
+.agents
+.playwright-mcp
+docs
+CLAUDE.md
+frontend/dist
+.vscode/*
+skills-lock.json
