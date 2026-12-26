@@ -1,0 +1,17 @@
+#!/bin/sh
+set -e
+
+# Backend: format the staged C# files, then stage the result
+cs=$(git diff --cached --name-only --diff-filter=ACMR -- '*.cs')
+if [ -n "$cs" ]; then
+  dotnet format Boxy.slnx --include $cs
+  git add $cs
+fi
+
+# Frontend: the same with Prettier, from inside frontend/
+web=$(git diff --cached --name-only --diff-filter=ACMR --relative=frontend)
+if [ -n "$web" ]; then
+  cd frontend
+  npx --no-install prettier --write --ignore-unknown $web
+  git add $web
+fi
