@@ -1,4 +1,5 @@
 using Boxy.Data;
+using Boxy.Services;
 using Microsoft.AspNetCore.Authentication.BearerToken;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -10,6 +11,8 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException("Connection string 'Default' is missing.");
 
 builder.Services.AddRepositories(connectionString);
+builder.Services.AddScoped<ILocationService, LocationService>();
+builder.Services.AddControllers();
 
 builder.Services.AddIdentityApiEndpoints<IdentityUser>().AddBoxyIdentityStore();
 builder.Services.AddBoxyDataProtection();
@@ -31,6 +34,8 @@ builder.Services.Configure<BearerTokenOptions>(
 var app = builder.Build();
 
 app.UseCors();
+app.UseAuthentication();
+app.UseAuthorization();
 
 await app.Services.MigrateDatabaseAsync();
 
@@ -43,5 +48,7 @@ app.MapGet("/health/db", async (IDatabaseHealthService db) =>
 
 app.MapGet("/", () => "Hello World!");
 
+
+app.MapControllers();
 
 app.Run();
