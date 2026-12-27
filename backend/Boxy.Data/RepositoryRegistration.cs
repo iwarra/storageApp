@@ -13,7 +13,10 @@ public static class RepositoryRegistration
         options.UseSqlServer(connectionString,
             sqlOptions => sqlOptions.EnableRetryOnFailure()));
 
-        services.AddScoped<IStorageRepository, StorageRepository>();
+        // The same scoped instance as the repositories use, so one save covers all their changes
+        services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<AppDbContext>());
+
+        services.AddScoped<ILocationRepository, LocationRepository>();
 
         services.AddScoped<IDatabaseHealthService, DatabaseHealthService>();
 
