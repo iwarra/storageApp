@@ -3,6 +3,7 @@ using Boxy.Services;
 using Microsoft.AspNetCore.Authentication.BearerToken;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Scalar.AspNetCore;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,6 +14,7 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
 builder.Services.AddRepositories(connectionString);
 builder.Services.AddScoped<ILocationService, LocationService>();
 builder.Services.AddControllers();
+builder.Services.AddOpenApi();
 
 builder.Services.AddIdentityApiEndpoints<IdentityUser>().AddBoxyIdentityStore();
 builder.Services.AddBoxyDataProtection();
@@ -50,5 +52,11 @@ app.MapGet("/", () => "Hello World!");
 
 
 app.MapControllers();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.MapScalarApiReference();
+}
 
 app.Run();
