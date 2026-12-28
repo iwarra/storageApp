@@ -1,3 +1,4 @@
+import { useMutation } from '@tanstack/react-query'
 import {
   createFileRoute,
   Link,
@@ -5,11 +6,11 @@ import {
   useNavigate,
 } from '@tanstack/react-router'
 import {
-  register,
   registerErrorMessages,
   type Credentials,
 } from '../features/auth/api.ts'
 import AuthForm from '../features/auth/AuthForm.tsx'
+import { registerMutation } from '../features/auth/mutations.ts'
 import { useCredentialsForm } from '../features/auth/useCredentialsForm.ts'
 
 export const Route = createFileRoute('/register')({
@@ -23,9 +24,10 @@ function RegisterPage() {
   const navigate = useNavigate()
   const form = useCredentialsForm()
 
-  const submit = async (credentials: Credentials) => {
-    await register(credentials)
-    await navigate({ to: '/' })
+  const { mutate, isPending, error } = useMutation(registerMutation())
+
+  const submit = (credentials: Credentials) => {
+    mutate(credentials, { onSuccess: () => navigate({ to: '/' }) })
   }
 
   return (
@@ -36,7 +38,8 @@ function RegisterPage() {
         submitLabel="Create account"
         passwordAutoComplete="new-password"
         onSubmit={submit}
-        errorMessages={registerErrorMessages}
+        isPending={isPending}
+        serverErrors={error ? registerErrorMessages(error) : []}
       />
       <p>
         <Link to="/login">I already have an account</Link>

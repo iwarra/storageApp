@@ -30,12 +30,13 @@ async function load() {
   const { request } = await import('./client.ts')
   const session = await import('./session.ts')
   const tokens = await import('./tokens.ts')
+  const { queryClient } = await import('./queryClient.ts')
   tokens.saveTokens({ accessToken: 'old', refreshToken: 'old-refresh' })
 
   const sessionEnded = vi.fn()
   session.onSessionEnded(sessionEnded)
 
-  return { request, session, tokens, sessionEnded }
+  return { request, session, tokens, sessionEnded, queryClient }
 }
 
 beforeEach(() => {
@@ -93,11 +94,13 @@ describe('refresh on 401', () => {
 
   it('ends the session when the refresh token is rejected', async () => {
     refreshResponse = () => json(401)
-    const { request, tokens, sessionEnded } = await load()
+    const { request, tokens, sessionEnded, queryClient } = await load()
+    queryClient.setQueryData(['locations'], [])
 
     await expect(request('GET', '/api/locations')).rejects.toMatchObject({
       status: 401,
     })
+    expect(queryClient.getQueryData(['locations'])).toBeUndefined()
     expect(tokens.getRefreshToken()).toBeNull()
     expect(sessionEnded).toHaveBeenCalledOnce()
   })

@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import type { UseFormReturn } from 'react-hook-form'
 import type { Credentials } from './api.ts'
 
@@ -7,8 +6,9 @@ type AuthFormProps = {
   submitLabel: string
   // Tells password managers whether to fill in or suggest a password
   passwordAutoComplete: 'current-password' | 'new-password'
-  onSubmit: (credentials: Credentials) => Promise<void>
-  errorMessages: (error: unknown) => string[]
+  onSubmit: (credentials: Credentials) => void
+  isPending: boolean
+  serverErrors: string[]
 }
 
 function AuthForm({
@@ -16,26 +16,17 @@ function AuthForm({
   submitLabel,
   passwordAutoComplete,
   onSubmit,
-  errorMessages,
+  isPending,
+  serverErrors,
 }: AuthFormProps) {
-  const [serverErrors, setServerErrors] = useState<string[]>([])
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = form
 
-  const submit = handleSubmit(async (credentials) => {
-    setServerErrors([])
-    try {
-      await onSubmit(credentials)
-    } catch (error) {
-      setServerErrors(errorMessages(error))
-    }
-  })
-
   return (
-    <form className="auth-form" onSubmit={submit} noValidate>
+    <form className="auth-form" onSubmit={handleSubmit(onSubmit)} noValidate>
       <label htmlFor="email">Email</label>
       <input
         id="email"
@@ -77,7 +68,7 @@ function AuthForm({
         </ul>
       )}
 
-      <button type="submit" disabled={isSubmitting}>
+      <button type="submit" disabled={isPending}>
         {submitLabel}
       </button>
     </form>

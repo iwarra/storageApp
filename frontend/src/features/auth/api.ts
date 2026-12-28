@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { request } from '../../api/client.ts'
 import { ApiError } from '../../api/http.ts'
+import { queryClient } from '../../api/queryClient.ts'
 import { waitForServer } from '../../api/wakeServer.ts'
 import { saveTokens, tokensSchema } from '../../api/tokens.ts'
 
@@ -21,6 +22,7 @@ export async function login(credentials: Credentials): Promise<void> {
     body: credentials,
     schema: tokensSchema,
   })
+  queryClient.removeQueries()
   saveTokens(tokens)
 }
 

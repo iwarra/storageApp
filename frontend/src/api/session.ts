@@ -1,4 +1,5 @@
 import { ApiError, send } from './http.ts'
+import { queryClient } from './queryClient.ts'
 import { waitForServer } from './wakeServer.ts'
 import {
   clearTokens,
@@ -12,6 +13,11 @@ let sessionEndedHandler = () => {}
 
 export function onSessionEnded(handler: () => void): void {
   sessionEndedHandler = handler
+}
+
+function endSession(): void {
+  clearTokens()
+  queryClient.clear()
 }
 
 let pendingRefresh: Promise<boolean> | null = null
@@ -38,7 +44,7 @@ async function refresh(): Promise<boolean> {
   } catch (error) {
     if (!(error instanceof ApiError && error.status === 401)) throw error
     if (getRefreshToken() === refreshToken) {
-      clearTokens()
+      endSession()
       sessionEndedHandler()
     }
     return false
@@ -54,7 +60,7 @@ export const auth = {
     await refreshSession().catch(() => {})
   },
 
-  logout: clearTokens,
+  logout: endSession,
 }
 
 export type Auth = typeof auth

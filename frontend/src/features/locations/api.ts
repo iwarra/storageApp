@@ -1,0 +1,33 @@
+import { z } from 'zod'
+import { request } from '../../api/client.ts'
+
+const locationSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  address: z.string().nullable(),
+})
+
+const locationDetailsSchema = locationSchema.extend({
+  boxes: z.array(z.object({ code: z.string(), name: z.string() })),
+})
+
+export type Location = z.infer<typeof locationSchema>
+export type LocationDetails = z.infer<typeof locationDetailsSchema>
+export type SaveLocation = Pick<Location, 'name' | 'address'>
+
+const path = '/api/locations'
+
+export const getLocations = (signal?: AbortSignal) =>
+  request('GET', path, { signal, schema: z.array(locationSchema) })
+
+export const getLocation = (id: number, signal?: AbortSignal) =>
+  request('GET', `${path}/${id}`, { signal, schema: locationDetailsSchema })
+
+export const createLocation = (location: SaveLocation) =>
+  request('POST', path, { body: location, schema: locationSchema })
+
+export const updateLocation = (id: number, location: SaveLocation) =>
+  request<void>('PUT', `${path}/${id}`, { body: location })
+
+export const deleteLocation = (id: number) =>
+  request<void>('DELETE', `${path}/${id}`)

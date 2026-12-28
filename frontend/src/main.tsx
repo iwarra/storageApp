@@ -1,7 +1,9 @@
+import { QueryClientProvider } from '@tanstack/react-query'
 import { RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Toaster } from '@/components/ui/sonner.tsx'
+import { queryClient } from './api/queryClient.ts'
 import { onSessionEnded } from './api/session.ts'
 import './index.css'
 import { router } from './router.tsx'
@@ -21,7 +23,9 @@ startWaking()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
     <ServerLoader />
     <Toaster />
   </StrictMode>,

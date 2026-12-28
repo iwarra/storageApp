@@ -1,3 +1,4 @@
+import { useMutation } from '@tanstack/react-query'
 import {
   createFileRoute,
   Link,
@@ -5,12 +6,9 @@ import {
   useRouter,
 } from '@tanstack/react-router'
 import { z } from 'zod'
-import {
-  login,
-  loginErrorMessages,
-  type Credentials,
-} from '../features/auth/api.ts'
+import { loginErrorMessages, type Credentials } from '../features/auth/api.ts'
 import AuthForm from '../features/auth/AuthForm.tsx'
+import { loginMutation } from '../features/auth/mutations.ts'
 import { useCredentialsForm } from '../features/auth/useCredentialsForm.ts'
 import DemoAccountBanner from '../features/auth/DemoAccountBanner.tsx'
 import { safeRedirect } from '../features/auth/safeRedirect.ts'
@@ -31,9 +29,12 @@ function LoginPage() {
   const search = Route.useSearch()
   const form = useCredentialsForm()
 
-  const submit = async (credentials: Credentials) => {
-    await login(credentials)
-    router.history.push(safeRedirect(search.redirect))
+  const { mutate, isPending, error } = useMutation(loginMutation())
+
+  const submit = (credentials: Credentials) => {
+    mutate(credentials, {
+      onSuccess: () => router.history.push(safeRedirect(search.redirect)),
+    })
   }
 
   return (
@@ -49,7 +50,8 @@ function LoginPage() {
         submitLabel="Log in"
         passwordAutoComplete="current-password"
         onSubmit={submit}
-        errorMessages={loginErrorMessages}
+        isPending={isPending}
+        serverErrors={error ? loginErrorMessages(error) : []}
       />
       <p>
         <Link to="/register">Create an account</Link>
