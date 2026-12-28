@@ -12,6 +12,7 @@ import {
 import AuthForm from '../features/auth/AuthForm.tsx'
 import { registerMutation } from '../features/auth/mutations.ts'
 import { useCredentialsForm } from '../features/auth/useCredentialsForm.ts'
+import { toast } from 'sonner'
 
 export const Route = createFileRoute('/register')({
   beforeLoad: ({ context }) => {
@@ -27,7 +28,13 @@ function RegisterPage() {
   const { mutate, isPending, error } = useMutation(registerMutation())
 
   const submit = (credentials: Credentials) => {
-    mutate(credentials, { onSuccess: () => navigate({ to: '/' }) })
+    mutate(credentials, {
+      onSuccess: (loggedIn) => {
+        if (loggedIn) return navigate({ to: '/' })
+        toast.success('Account created. Log in to continue.')
+        return navigate({ to: '/login' })
+      },
+    })
   }
 
   return (

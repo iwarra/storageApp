@@ -24,10 +24,15 @@ export async function login(credentials: Credentials): Promise<void> {
   saveTokens(tokens)
 }
 
-export async function register(credentials: Credentials): Promise<void> {
+export async function register(credentials: Credentials): Promise<boolean> {
   await waitForServer()
   await request('POST', '/api/auth/register', { body: credentials })
-  await login(credentials)
+  try {
+    await login(credentials)
+    return true
+  } catch {
+    return false
+  }
 }
 
 export function loginErrorMessages(error: unknown): string[] {
