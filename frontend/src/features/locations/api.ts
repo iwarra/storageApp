@@ -4,16 +4,18 @@ import { request } from '../../api/client.ts'
 const locationSchema = z.object({
   id: z.number(),
   name: z.string(),
-  address: z.string().nullable(),
+  description: z.string().nullable(),
 })
 
 const locationDetailsSchema = locationSchema.extend({
-  boxes: z.array(z.object({ code: z.string(), name: z.string() })),
+  boxes: z.array(
+    z.object({ code: z.string(), description: z.string().nullable() }),
+  ),
 })
 
 export type Location = z.infer<typeof locationSchema>
 export type LocationDetails = z.infer<typeof locationDetailsSchema>
-export type SaveLocation = Pick<Location, 'name' | 'address'>
+export type SaveLocation = Pick<Location, 'name' | 'description'>
 
 const path = '/api/locations'
 

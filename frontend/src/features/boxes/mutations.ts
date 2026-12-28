@@ -2,9 +2,11 @@ import { mutationOptions } from '@tanstack/react-query'
 import { locationKeys } from '../locations/queries.ts'
 import {
   createBox,
+  createItem,
   deleteBox,
   updateBox,
   type CreateBox,
+  type CreateItem,
   type UpdateBox,
 } from './api.ts'
 import { boxKeys } from './queries.ts'
@@ -14,6 +16,13 @@ export const createBoxMutation = (locationId: number) =>
     mutationFn: (box: CreateBox) => createBox(locationId, box),
     onSuccess: (_data, _box, _result, { client }) =>
       client.invalidateQueries({ queryKey: locationKeys.detail(locationId) }),
+  })
+
+export const createItemMutation = (code: string) =>
+  mutationOptions({
+    mutationFn: (item: CreateItem) => createItem(code, item),
+    onSuccess: (_data, _item, _result, { client }) =>
+      client.invalidateQueries({ queryKey: boxKeys.detail(code) }),
   })
 
 export const updateBoxMutation = (code: string) =>

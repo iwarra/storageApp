@@ -9,12 +9,12 @@ function LocationList() {
 
   return (
     <ul>
-      {locations.map(({ id, name, address }) => (
+      {locations.map(({ id, name, description }) => (
         <li key={id}>
           <Link to="/locations/$locationId" params={{ locationId: id }}>
             {name}
           </Link>
-          {address && `, ${address}`}
+          {description && `, ${description}`}
         </li>
       ))}
     </ul>

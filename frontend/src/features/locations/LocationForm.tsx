@@ -11,11 +11,11 @@ const locationFormSchema = z.object({
     .trim()
     .min(1, 'Enter a name.')
     .max(100, 'Use at most 100 characters.'),
-  address: z
+  description: z
     .string()
     .trim()
-    .max(200, 'Use at most 200 characters.')
-    .transform((address) => address || null),
+    .max(1000, 'Use at most 1000 characters.')
+    .transform((description) => description || null),
 })
 
 function errorMessage(error: Error) {
@@ -48,7 +48,7 @@ function LocationForm<TData>({
     resolver: zodResolver(locationFormSchema),
     defaultValues: {
       name: location?.name ?? '',
-      address: location?.address ?? '',
+      description: location?.description ?? '',
     },
   })
   const { mutate, isPending, error } = useMutation(mutation)
@@ -78,16 +78,16 @@ function LocationForm<TData>({
         </p>
       )}
 
-      <label htmlFor="location-address">Address (optional)</label>
-      <input
-        id="location-address"
-        aria-invalid={!!errors.address}
-        aria-describedby={errors.address && 'location-address-error'}
-        {...register('address')}
+      <label htmlFor="location-description">Description (optional)</label>
+      <textarea
+        id="location-description"
+        aria-invalid={!!errors.description}
+        aria-describedby={errors.description && 'location-description-error'}
+        {...register('description')}
       />
-      {errors.address && (
-        <p id="location-address-error" role="alert">
-          {errors.address.message}
+      {errors.description && (
+        <p id="location-description-error" role="alert">
+          {errors.description.message}
         </p>
       )}
 

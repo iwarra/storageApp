@@ -11,8 +11,9 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
 import { Button } from '@/components/ui/button.tsx'
+import Dialog from '../../components/Dialog.tsx'
 import { ApiError, unexpectedError } from '../../api/http.ts'
-import { boxNameSchema } from '../../features/boxes/api.ts'
+import { boxDescriptionSchema } from '../../features/boxes/api.ts'
 import { createBoxMutation } from '../../features/boxes/mutations.ts'
 import LocationForm from '../../features/locations/LocationForm.tsx'
 import {
@@ -44,7 +45,7 @@ export const Route = createFileRoute('/_authenticated/locations/$locationId')({
   ),
 })
 
-const newBoxSchema = z.object({ name: boxNameSchema })
+const newBoxSchema = z.object({ description: boxDescriptionSchema })
 
 function NewBoxForm({ locationId }: { locationId: number }) {
   const {
@@ -54,7 +55,7 @@ function NewBoxForm({ locationId }: { locationId: number }) {
     formState: { errors },
   } = useForm({
     resolver: zodResolver(newBoxSchema),
-    defaultValues: { name: '' },
+    defaultValues: { description: '' },
   })
   const { mutate, isPending, error } = useMutation(
     createBoxMutation(locationId),
@@ -66,16 +67,16 @@ function NewBoxForm({ locationId }: { locationId: number }) {
 
   return (
     <form className="form" onSubmit={submit} noValidate>
-      <label htmlFor="box-name">New box</label>
-      <input
-        id="box-name"
-        aria-invalid={!!errors.name}
-        aria-describedby={errors.name && 'box-name-error'}
-        {...register('name')}
+      <label htmlFor="box-description">New box description (optional)</label>
+      <textarea
+        id="box-description"
+        aria-invalid={!!errors.description}
+        aria-describedby={errors.description && 'box-description-error'}
+        {...register('description')}
       />
-      {errors.name && (
-        <p id="box-name-error" role="alert">
-          {errors.name.message}
+      {errors.description && (
+        <p id="box-description-error" role="alert">
+          {errors.description.message}
         </p>
       )}
 
@@ -107,7 +108,7 @@ function LocationPage() {
     <main className="flex flex-col items-center gap-4 pb-8">
       <Link to="/">My locations</Link>
       <h1>{location.name}</h1>
-      {location.address && <p>{location.address}</p>}
+      {location.description && <p>{location.description}</p>}
 
       {isEditing ? (
         <LocationForm
@@ -120,7 +121,7 @@ function LocationPage() {
       ) : (
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => setIsEditing(true)}>
-            Rename
+            Edit
           </Button>
           <Button
             variant="destructive"
@@ -137,30 +138,29 @@ function LocationPage() {
       )}
       {deleteError && <p role="alert">{unexpectedError}</p>}
 
-      <h2>Boxes</h2>
-      {location.boxes.length === 0 ? (
-        <p>No boxes yet.</p>
-      ) : (
-        <ul>
-          {location.boxes.map(({ code, name }) => (
-            <li key={code}>
-              <Link to="/boxes/$code" params={{ code }}>
-                {name}
-              </Link>{' '}
-              <code>{code}</code>
-            </li>
-          ))}
-        </ul>
+      {!isEditing && (
+        <>
+          <h2>Boxes</h2>
+          {location.boxes.length === 0 ? (
+            <p>No boxes yet.</p>
+          ) : (
+            <ul>
+              {location.boxes.map(({ code, description }) => (
+                <li key={code}>
+                  <Link to="/boxes/$code" params={{ code }}>
+                    <code>{code}</code>
+                  </Link>
+                  {description && `, ${description}`}
+                </li>
+              ))}
+            </ul>
+          )}
+          <NewBoxForm locationId={locationId} />
+        </>
       )}
-      <NewBoxForm locationId={locationId} />
 
-      <dialog
-        ref={confirmDialog}
-        aria-labelledby="confirm-delete-title"
-        className="bg-popover text-popover-foreground m-auto max-w-sm overscroll-contain rounded-lg border p-6 backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-black/50"
-      >
-        <h2 id="confirm-delete-title">Delete {location.name}?</h2>
-        <p>Its boxes are deleted too. This can't be undone.</p>
+      <Dialog ref={confirmDialog} title={`Delete ${location.name}?`}>
+        <p>Its boxes and their items are deleted too. This can't be undone.</p>
         <form method="dialog" className="mt-4 flex justify-center gap-2">
           <Button type="submit" variant="outline">
             Cancel
@@ -169,7 +169,7 @@ function LocationPage() {
             Delete
           </Button>
         </form>
-      </dialog>
+      </Dialog>
     </main>
   )
 }

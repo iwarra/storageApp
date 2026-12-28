@@ -3,30 +3,47 @@ import { request } from '../../api/client.ts'
 
 const boxSchema = z.object({
   code: z.string(),
-  name: z.string(),
+  description: z.string().nullable(),
   locationId: z.number(),
   locationName: z.string(),
 })
 
-export const boxNameSchema = z
+const itemSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  description: z.string().nullable(),
+  quantity: z.number(),
+})
+
+const boxDetailsSchema = boxSchema.extend({ items: z.array(itemSchema) })
+
+export const boxDescriptionSchema = z
   .string()
   .trim()
-  .min(1, 'Enter a name.')
-  .max(100, 'Use at most 100 characters.')
+  .max(1000, 'Use at most 1000 characters.')
+  .transform((description) => description || null)
 
 export type Box = z.infer<typeof boxSchema>
-export type CreateBox = Pick<Box, 'name'>
-export type UpdateBox = Pick<Box, 'name'> & Partial<Pick<Box, 'locationId'>>
+export type CreateBox = Pick<Box, 'description'>
+export type CreateItem = Omit<z.infer<typeof itemSchema>, 'id'>
+export type UpdateBox = Pick<Box, 'description'> &
+  Partial<Pick<Box, 'locationId'>>
 
 const boxPath = (code: string) => `/api/boxes/${encodeURIComponent(code)}`
 
 export const getBox = (code: string, signal?: AbortSignal) =>
-  request('GET', boxPath(code), { signal, schema: boxSchema })
+  request('GET', boxPath(code), { signal, schema: boxDetailsSchema })
 
 export const createBox = (locationId: number, box: CreateBox) =>
   request('POST', `/api/locations/${locationId}/boxes`, {
     body: box,
     schema: boxSchema,
+  })
+
+export const createItem = (code: string, item: CreateItem) =>
+  request('POST', `${boxPath(code)}/items`, {
+    body: item,
+    schema: itemSchema,
   })
 
 export const updateBox = (code: string, box: UpdateBox) =>
