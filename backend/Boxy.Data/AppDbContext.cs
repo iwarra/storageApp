@@ -10,6 +10,8 @@ internal sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 {
     public DbSet<Location> Locations => Set<Location>();
 
+    public DbSet<Box> Boxes => Set<Box>();
+
     // Holds the Data Protection keys that sign and encrypt the bearer tokens
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
@@ -36,6 +38,17 @@ internal sealed class AppDbContext(DbContextOptions<AppDbContext> options)
             location.HasOne<IdentityUser>()
                 .WithMany()
                 .HasForeignKey(l => l.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<Box>(box =>
+        {
+            box.Property(b => b.Name).HasMaxLength(Box.NameMaxLength);
+            box.Property(b => b.Code).HasMaxLength(Box.CodeLength).IsFixedLength();
+            box.HasIndex(b => b.Code).IsUnique();
+            box.HasOne(b => b.Location)
+                .WithMany(l => l.Boxes)
+                .HasForeignKey(b => b.LocationId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
     }

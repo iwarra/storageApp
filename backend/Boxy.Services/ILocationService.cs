@@ -4,7 +4,7 @@ public interface ILocationService
 {
     Task<IReadOnlyList<LocationDto>> GetAllAsync(string userId, CancellationToken ct = default);
 
-    Task<LocationDto?> GetByIdAsync(int id, string userId, CancellationToken ct = default);
+    Task<LocationDetailsDto?> GetByIdAsync(int id, string userId, CancellationToken ct = default);
 
     Task<LocationDto> CreateAsync(SaveLocationRequest request, string userId, CancellationToken ct = default);
 

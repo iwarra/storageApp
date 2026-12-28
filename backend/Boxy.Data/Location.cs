@@ -14,6 +14,8 @@ public class Location : IHasTimestamps
 
     public string? Address { get; set; }
 
+    public List<Box> Boxes { get; set; } = [];
+
     public DateTime CreatedAt { get; set; }
 
     public DateTime UpdatedAt { get; set; }

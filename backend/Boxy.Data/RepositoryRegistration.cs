@@ -17,6 +17,7 @@ public static class RepositoryRegistration
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<AppDbContext>());
 
         services.AddScoped<ILocationRepository, LocationRepository>();
+        services.AddScoped<IBoxRepository, BoxRepository>();
 
         services.AddScoped<IDatabaseHealthService, DatabaseHealthService>();
 
