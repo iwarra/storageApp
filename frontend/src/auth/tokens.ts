@@ -1,11 +1,15 @@
+import { z } from 'zod'
+
 const refreshTokenKey = 'boxy.refreshToken'
 
 let accessToken: string | null = null
 
-type Tokens = {
-  accessToken: string
-  refreshToken: string
-}
+export const tokensSchema = z.object({
+  accessToken: z.string(),
+  refreshToken: z.string(),
+})
+
+type Tokens = z.infer<typeof tokensSchema>
 
 export function saveTokens(tokens: Tokens): void {
   accessToken = tokens.accessToken
