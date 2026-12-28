@@ -15,6 +15,7 @@ import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedBoxesCodeRouteImport } from './routes/_authenticated/boxes.$code'
 import { Route as AuthenticatedLocationsLocationIdRouteImport } from './routes/_authenticated/locations.$locationId'
+import { Route as AuthenticatedBoxesCodeLabelRouteImport } from './routes/_authenticated/boxes_.$code.label'
 
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
   id: '/_authenticated',
@@ -46,6 +47,12 @@ const AuthenticatedLocationsLocationIdRoute =
     path: '/locations/$locationId',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedBoxesCodeLabelRoute =
+  AuthenticatedBoxesCodeLabelRouteImport.update({
+    id: '/boxes_/$code/label',
+    path: '/boxes/$code/label',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
@@ -53,6 +60,7 @@ export interface FileRoutesByFullPath {
   '/register': typeof RegisterRoute
   '/boxes/$code': typeof AuthenticatedBoxesCodeRoute
   '/locations/$locationId': typeof AuthenticatedLocationsLocationIdRoute
+  '/boxes/$code/label': typeof AuthenticatedBoxesCodeLabelRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
@@ -60,6 +68,7 @@ export interface FileRoutesByTo {
   '/': typeof AuthenticatedIndexRoute
   '/boxes/$code': typeof AuthenticatedBoxesCodeRoute
   '/locations/$locationId': typeof AuthenticatedLocationsLocationIdRoute
+  '/boxes/$code/label': typeof AuthenticatedBoxesCodeLabelRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -69,13 +78,25 @@ export interface FileRoutesById {
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/boxes/$code': typeof AuthenticatedBoxesCodeRoute
   '/_authenticated/locations/$locationId': typeof AuthenticatedLocationsLocationIdRoute
+  '/_authenticated/boxes_/$code/label': typeof AuthenticatedBoxesCodeLabelRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/login' | '/register' | '/boxes/$code' | '/locations/$locationId'
+    | '/'
+    | '/login'
+    | '/register'
+    | '/boxes/$code'
+    | '/locations/$locationId'
+    | '/boxes/$code/label'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/register' | '/' | '/boxes/$code' | '/locations/$locationId'
+  to:
+    | '/login'
+    | '/register'
+    | '/'
+    | '/boxes/$code'
+    | '/locations/$locationId'
+    | '/boxes/$code/label'
   id:
     | '__root__'
     | '/_authenticated'
@@ -84,6 +105,7 @@ export interface FileRouteTypes {
     | '/_authenticated/'
     | '/_authenticated/boxes/$code'
     | '/_authenticated/locations/$locationId'
+    | '/_authenticated/boxes_/$code/label'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -136,6 +158,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLocationsLocationIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/boxes_/$code/label': {
+      id: '/_authenticated/boxes_/$code/label'
+      path: '/boxes/$code/label'
+      fullPath: '/boxes/$code/label'
+      preLoaderRoute: typeof AuthenticatedBoxesCodeLabelRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
@@ -143,12 +172,14 @@ interface AuthenticatedRouteChildren {
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedBoxesCodeRoute: typeof AuthenticatedBoxesCodeRoute
   AuthenticatedLocationsLocationIdRoute: typeof AuthenticatedLocationsLocationIdRoute
+  AuthenticatedBoxesCodeLabelRoute: typeof AuthenticatedBoxesCodeLabelRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedBoxesCodeRoute: AuthenticatedBoxesCodeRoute,
   AuthenticatedLocationsLocationIdRoute: AuthenticatedLocationsLocationIdRoute,
+  AuthenticatedBoxesCodeLabelRoute: AuthenticatedBoxesCodeLabelRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(

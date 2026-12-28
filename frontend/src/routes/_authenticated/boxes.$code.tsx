@@ -1,26 +1,44 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMutation, useSuspenseQuery } from '@tanstack/react-query'
+import {
+  useMutation,
+  useQueries,
+  useSuspenseQuery,
+  type UseMutationOptions,
+} from '@tanstack/react-query'
 import {
   createFileRoute,
   Link,
   notFound,
   useNavigate,
 } from '@tanstack/react-router'
-import { useRef, useState } from 'react'
+import { QRCodeSVG } from 'qrcode.react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
 import { Button } from '@/components/ui/button.tsx'
 import Dialog from '../../components/Dialog.tsx'
 import { ApiError, unexpectedError } from '../../api/http.ts'
-import { boxDescriptionSchema, type Box } from '../../features/boxes/api.ts'
+import {
+  boxDescriptionSchema,
+  boxUrl,
+  type Box,
+  type Item,
+  type SaveItem,
+} from '../../features/boxes/api.ts'
 import {
   createItemMutation,
   deleteBoxMutation,
+  deleteItemMutation,
+  moveItemMutation,
   updateBoxMutation,
+  updateItemMutation,
 } from '../../features/boxes/mutations.ts'
 import { boxQuery } from '../../features/boxes/queries.ts'
-import { locationsQuery } from '../../features/locations/queries.ts'
+import {
+  locationQuery,
+  locationsQuery,
+} from '../../features/locations/queries.ts'
 
 export const Route = createFileRoute('/_authenticated/boxes/$code')({
   loader: async ({ context, params }) => {
@@ -106,7 +124,7 @@ function EditBoxForm({ box, onClose }: { box: Box; onClose: () => void }) {
   )
 }
 
-const newItemSchema = z.object({
+const itemFormSchema = z.object({
   name: z
     .string()
     .trim()
@@ -120,91 +138,283 @@ const newItemSchema = z.object({
   quantity: z.int32('Enter a whole number.').min(1, 'Use at least 1.'),
 })
 
-function AddItem({ code }: { code: string }) {
-  const dialog = useRef<HTMLDialogElement>(null)
+function ItemForm<TData>({
+  item,
+  mutation,
+  submitLabel,
+  onClose,
+}: {
+  item?: Item
+  mutation: UseMutationOptions<TData, Error, SaveItem>
+  submitLabel: string
+  onClose: () => void
+}) {
   const {
     register,
     handleSubmit,
-    reset: resetForm,
     formState: { errors },
   } = useForm({
-    resolver: zodResolver(newItemSchema),
-    defaultValues: { name: '', description: '', quantity: 1 },
+    resolver: zodResolver(itemFormSchema),
+    defaultValues: {
+      name: item?.name ?? '',
+      description: item?.description ?? '',
+      quantity: item?.quantity ?? 1,
+    },
   })
-  const {
-    mutate,
-    isPending,
-    error,
-    reset: resetMutation,
-  } = useMutation(createItemMutation(code))
+  const { mutate, isPending, error } = useMutation(mutation)
 
-  const save = (item: z.output<typeof newItemSchema>) => {
-    mutate(item, { onSuccess: () => dialog.current?.close() })
-  }
-
-  const clear = () => {
-    resetForm()
-    resetMutation()
+  const save = (values: SaveItem) => {
+    mutate(values, { onSuccess: onClose })
   }
 
   return (
+    <form
+      className="form"
+      onSubmit={(event) => handleSubmit(save)(event)}
+      noValidate
+    >
+      <label htmlFor="item-name">Name</label>
+      <input
+        id="item-name"
+        aria-invalid={!!errors.name}
+        aria-describedby={errors.name && 'item-name-error'}
+        {...register('name')}
+      />
+      {errors.name && (
+        <p id="item-name-error" role="alert">
+          {errors.name.message}
+        </p>
+      )}
+
+      <label htmlFor="item-quantity">Quantity</label>
+      <input
+        id="item-quantity"
+        type="number"
+        min={1}
+        aria-invalid={!!errors.quantity}
+        aria-describedby={errors.quantity && 'item-quantity-error'}
+        {...register('quantity', { valueAsNumber: true })}
+      />
+      {errors.quantity && (
+        <p id="item-quantity-error" role="alert">
+          {errors.quantity.message}
+        </p>
+      )}
+
+      <label htmlFor="item-description">Description (optional)</label>
+      <textarea
+        id="item-description"
+        aria-invalid={!!errors.description}
+        aria-describedby={errors.description && 'item-description-error'}
+        {...register('description')}
+      />
+      {errors.description && (
+        <p id="item-description-error" role="alert">
+          {errors.description.message}
+        </p>
+      )}
+
+      {error && <p role="alert">{unexpectedError}</p>}
+      <button type="submit" disabled={isPending}>
+        {submitLabel}
+      </button>
+      <button type="button" onClick={onClose}>
+        Cancel
+      </button>
+    </form>
+  )
+}
+
+function MoveItemForm({
+  code,
+  item,
+  onClose,
+}: {
+  code: string
+  item: Item
+  onClose: () => void
+}) {
+  const { data: locations } = useSuspenseQuery(locationsQuery())
+  const details = useQueries({
+    queries: locations.map(({ id }) => locationQuery(id)),
+  })
+  const { mutate, isPending, error } = useMutation(moveItemMutation(item.id))
+
+  const targets = details.flatMap(({ data }) => {
+    const boxes = data?.boxes.filter((box) => box.code !== code) ?? []
+    return data && boxes.length > 0 ? [{ ...data, boxes }] : []
+  })
+  const isLoading = details.some((query) => query.isPending)
+  const loadFailed = details.some((query) => query.isError)
+
+  return (
+    <form
+      className="form"
+      action={(data) =>
+        mutate(String(data.get('boxCode')), { onSuccess: onClose })
+      }
+    >
+      {isLoading ? (
+        <p>Loading boxes…</p>
+      ) : targets.length === 0 ? (
+        !loadFailed && <p>There's no other box to move it to.</p>
+      ) : (
+        <>
+          <label htmlFor="item-box">Box</label>
+          <select id="item-box" name="boxCode">
+            {targets.map((location) => (
+              <optgroup key={location.id} label={location.name}>
+                {location.boxes.map((box) => (
+                  <option key={box.code} value={box.code}>
+                    {box.description
+                      ? `${box.code}, ${box.description.slice(0, 40)}`
+                      : box.code}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </>
+      )}
+
+      {(error || loadFailed) && <p role="alert">{unexpectedError}</p>}
+      <button type="submit" disabled={isPending || targets.length === 0}>
+        Move
+      </button>
+      <button type="button" onClick={onClose}>
+        Cancel
+      </button>
+    </form>
+  )
+}
+
+function DeleteItemForm({
+  code,
+  item,
+  onClose,
+}: {
+  code: string
+  item: Item
+  onClose: () => void
+}) {
+  const { mutate, isPending, error } = useMutation(
+    deleteItemMutation(code, item.id),
+  )
+
+  return (
     <>
-      <Button onClick={() => dialog.current?.showModal()}>Add item</Button>
-      <Dialog ref={dialog} title="Add item" onClose={clear}>
-        <form
-          className="form"
-          onSubmit={(event) => handleSubmit(save)(event)}
-          noValidate
+      <p>This can't be undone.</p>
+      {error && <p role="alert">{unexpectedError}</p>}
+      <div className="mt-4 flex justify-center gap-2">
+        <Button variant="outline" onClick={onClose}>
+          Cancel
+        </Button>
+        <Button
+          variant="destructive"
+          disabled={isPending}
+          onClick={() => mutate(undefined, { onSuccess: onClose })}
         >
-          <label htmlFor="item-name">Name</label>
-          <input
-            id="item-name"
-            aria-invalid={!!errors.name}
-            aria-describedby={errors.name && 'item-name-error'}
-            {...register('name')}
-          />
-          {errors.name && (
-            <p id="item-name-error" role="alert">
-              {errors.name.message}
-            </p>
-          )}
+          Delete
+        </Button>
+      </div>
+    </>
+  )
+}
 
-          <label htmlFor="item-quantity">Quantity</label>
-          <input
-            id="item-quantity"
-            type="number"
-            min={1}
-            aria-invalid={!!errors.quantity}
-            aria-describedby={errors.quantity && 'item-quantity-error'}
-            {...register('quantity', { valueAsNumber: true })}
-          />
-          {errors.quantity && (
-            <p id="item-quantity-error" role="alert">
-              {errors.quantity.message}
-            </p>
-          )}
+type ItemAction =
+  { type: 'add' } | { type: 'edit' | 'move' | 'delete'; item: Item }
 
-          <label htmlFor="item-description">Description (optional)</label>
-          <textarea
-            id="item-description"
-            aria-invalid={!!errors.description}
-            aria-describedby={errors.description && 'item-description-error'}
-            {...register('description')}
-          />
-          {errors.description && (
-            <p id="item-description-error" role="alert">
-              {errors.description.message}
-            </p>
-          )}
+function actionTitle(action: ItemAction) {
+  switch (action.type) {
+    case 'add':
+      return 'Add item'
+    case 'edit':
+      return `Edit ${action.item.name}`
+    case 'move':
+      return `Move ${action.item.name}`
+    case 'delete':
+      return `Delete ${action.item.name}?`
+  }
+}
 
-          {error && <p role="alert">{unexpectedError}</p>}
-          <button type="submit" disabled={isPending}>
-            Add
-          </button>
-          <button type="button" onClick={() => dialog.current?.close()}>
-            Cancel
-          </button>
-        </form>
+function Items({ code, items }: { code: string; items: Item[] }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [action, setAction] = useState<ItemAction>()
+
+  useEffect(() => {
+    if (action) dialog.current?.showModal()
+  }, [action])
+
+  const close = () => dialog.current?.close()
+
+  return (
+    <>
+      <h2>Items</h2>
+      {items.length === 0 ? (
+        <p>No items yet.</p>
+      ) : (
+        <ul className="flex w-[min(24rem,100%-2rem)] flex-col divide-y">
+          {items.map((item) => (
+            <li key={item.id} className="py-3">
+              {item.name} × {item.quantity}
+              {item.description && (
+                <p className="text-muted-foreground">{item.description}</p>
+              )}
+              <div className="mt-2 flex justify-center gap-2">
+                <Button
+                  variant="outline"
+                  aria-label={`Edit ${item.name}`}
+                  onClick={() => setAction({ type: 'edit', item })}
+                >
+                  Edit
+                </Button>
+                <Button
+                  variant="outline"
+                  aria-label={`Move ${item.name}`}
+                  onClick={() => setAction({ type: 'move', item })}
+                >
+                  Move
+                </Button>
+                <Button
+                  variant="destructive"
+                  aria-label={`Delete ${item.name}`}
+                  onClick={() => setAction({ type: 'delete', item })}
+                >
+                  Delete
+                </Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Button onClick={() => setAction({ type: 'add' })}>Add item</Button>
+
+      <Dialog
+        ref={dialog}
+        title={action ? actionTitle(action) : ''}
+        onClose={() => setAction(undefined)}
+      >
+        {action?.type === 'add' && (
+          <ItemForm
+            mutation={createItemMutation(code)}
+            submitLabel="Add"
+            onClose={close}
+          />
+        )}
+        {action?.type === 'edit' && (
+          <ItemForm
+            item={action.item}
+            mutation={updateItemMutation(code, action.item.id)}
+            submitLabel="Save"
+            onClose={close}
+          />
+        )}
+        {action?.type === 'move' && (
+          <MoveItemForm code={code} item={action.item} onClose={close} />
+        )}
+        {action?.type === 'delete' && (
+          <DeleteItemForm code={code} item={action.item} onClose={close} />
+        )}
       </Dialog>
     </>
   )
@@ -236,6 +446,15 @@ function BoxPage() {
       </Link>
       <h1 className="font-mono font-bold tracking-widest">{box.code}</h1>
       {box.description && <p>{box.description}</p>}
+      <QRCodeSVG
+        value={boxUrl(box.code)}
+        title={`QR code for box ${box.code}`}
+        size={160}
+        marginSize={4}
+      />
+      <Link to="/boxes/$code/label" params={{ code }}>
+        Print label
+      </Link>
 
       {isEditing ? (
         <EditBoxForm box={box} onClose={() => setIsEditing(false)} />
@@ -259,26 +478,7 @@ function BoxPage() {
       )}
       {deleteError && <p role="alert">{unexpectedError}</p>}
 
-      {!isEditing && (
-        <>
-          <h2>Items</h2>
-          {box.items.length === 0 ? (
-            <p>No items yet.</p>
-          ) : (
-            <ul>
-              {box.items.map(({ id, name, description, quantity }) => (
-                <li key={id}>
-                  {name} × {quantity}
-                  {description && (
-                    <p className="text-muted-foreground">{description}</p>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-          <AddItem code={code} />
-        </>
-      )}
+      {!isEditing && <Items code={code} items={box.items} />}
 
       <Dialog ref={confirmDialog} title={`Delete box ${box.code}?`}>
         <p>Its items are deleted too. This can't be undone.</p>

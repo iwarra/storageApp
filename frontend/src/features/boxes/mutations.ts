@@ -4,9 +4,12 @@ import {
   createBox,
   createItem,
   deleteBox,
+  deleteItem,
+  moveItem,
   updateBox,
+  updateItem,
   type CreateBox,
-  type CreateItem,
+  type SaveItem,
   type UpdateBox,
 } from './api.ts'
 import { boxKeys } from './queries.ts'
@@ -20,8 +23,29 @@ export const createBoxMutation = (locationId: number) =>
 
 export const createItemMutation = (code: string) =>
   mutationOptions({
-    mutationFn: (item: CreateItem) => createItem(code, item),
+    mutationFn: (item: SaveItem) => createItem(code, item),
     onSuccess: (_data, _item, _result, { client }) =>
+      client.invalidateQueries({ queryKey: boxKeys.detail(code) }),
+  })
+
+export const updateItemMutation = (code: string, id: number) =>
+  mutationOptions({
+    mutationFn: (item: SaveItem) => updateItem(id, item),
+    onSuccess: (_data, _item, _result, { client }) =>
+      client.invalidateQueries({ queryKey: boxKeys.detail(code) }),
+  })
+
+export const moveItemMutation = (id: number) =>
+  mutationOptions({
+    mutationFn: (boxCode: string) => moveItem(id, boxCode),
+    onSuccess: (_data, _boxCode, _result, { client }) =>
+      client.invalidateQueries({ queryKey: boxKeys.all }),
+  })
+
+export const deleteItemMutation = (code: string, id: number) =>
+  mutationOptions({
+    mutationFn: () => deleteItem(id),
+    onSuccess: (_data, _variables, _result, { client }) =>
       client.invalidateQueries({ queryKey: boxKeys.detail(code) }),
   })
 
