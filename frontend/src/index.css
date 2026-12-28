@@ -1,11 +1,24 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
+@import '@fontsource-variable/figtree';
+@import '@fontsource-variable/jetbrains-mono';
+
+@custom-variant dark {
+  &:where(:root:has(meta[name='color-scheme'][content='dark']) *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not(:has(meta[name='color-scheme'][content='light'])) *) {
+      @slot;
+    }
+  }
+}
 
 @theme inline {
-  --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
   --font-heading: var(--font-sans);
-  --font-mono: ui-monospace, Consolas, monospace;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -47,85 +60,72 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
-  --brand: #aa3bff;
-  --brand-bg: rgba(170, 59, 255, 0.1);
+@theme {
+  --font-boxy: 'Figtree Variable', system-ui, sans-serif;
+  --font-code: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --color-boxy-bg: light-dark(#f3f5fb, #12131c);
+  --color-boxy-surface: light-dark(#ffffff, #1c1e2e);
+  --color-boxy-ink: light-dark(#1c1e2e, #f1f2f8);
+  --color-boxy-muted: light-dark(#5c6275, #a9aec2);
+  --color-boxy-line: light-dark(#e3e6f0, #2e3145);
+  --color-boxy-primary: #4c5ad6;
+  --color-boxy-primary-hover: #3f4dc4;
+  --color-boxy-soft: light-dark(#dde6ff, #2a2f57);
+  --color-boxy-accent: light-dark(#3f4dc4, #c3cbff);
+  --color-boxy-sand: light-dark(#f1ece3, #1e1b19);
+  --color-boxy-kraft-soft: light-dark(#f6e7d2, #3a2a1c);
+  --color-boxy-kraft-ink: light-dark(#8a4b1f, #f2c79a);
+  --color-boxy-phone: light-dark(#1c1e2e, #3a3d52);
+  --animate-caret: caret 1s steps(1) infinite;
+  --animate-target: target 0.7s ease-in-out infinite alternate;
 
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
+  @keyframes target {
+    from {
+      translate: calc(var(--x) * -7px) calc(var(--y) * -7px);
+    }
+    to {
+      translate: calc(var(--x) * 1px) calc(var(--y) * 1px);
+    }
+  }
+}
+
+:root {
   color-scheme: light dark;
+
+  &:has(> head > meta[name='color-scheme'][content='dark']) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name='color-scheme'][content='light']) {
+    color-scheme: light;
+  }
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --background: var(--color-boxy-bg);
+  --foreground: var(--color-boxy-ink);
+  --card: var(--color-boxy-surface);
+  --card-foreground: var(--color-boxy-ink);
+  --popover: var(--color-boxy-surface);
+  --popover-foreground: var(--color-boxy-ink);
+  --primary: var(--color-boxy-primary);
+  --primary-foreground: #ffffff;
+  --secondary: var(--color-boxy-soft);
+  --secondary-foreground: var(--color-boxy-accent);
+  --muted: var(--color-boxy-soft);
+  --muted-foreground: var(--color-boxy-muted);
+  --accent-foreground: var(--color-boxy-accent);
+  --destructive: light-dark(#c4232b, #ff8a8f);
+  --border: var(--color-boxy-line);
+  --input: var(--color-boxy-line);
+  --ring: var(--color-boxy-primary);
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --brand: #c084fc;
-    --brand-bg: rgba(192, 132, 252, 0.15);
-
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
-  }
 }
 
 /* Layered, so that Tailwind's utility classes can override these */
@@ -136,6 +136,10 @@
 
   html {
     @apply font-sans;
+
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
   }
 
   /* Set on body, not html, so Tailwind's rem sizes stay based on 16px */
@@ -151,12 +155,11 @@
   }
 
   a {
-    color: LinkText;
+    color: var(--color-boxy-accent);
     text-decoration: underline;
   }
 
   #root {
-    text-align: center;
     min-height: 100svh;
     display: flex;
     flex-direction: column;
@@ -166,70 +169,111 @@
   h1,
   h2 {
     font-family: var(--font-heading);
-    font-weight: 500;
+    font-weight: 700;
     color: var(--foreground);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
   }
 
   h1 {
-    font-size: 56px;
-    letter-spacing: -1.68px;
-    margin: 32px 0;
-    @media (max-width: 1024px) {
-      font-size: 36px;
-      margin: 20px 0;
-    }
-  }
-  h2 {
-    font-size: 24px;
-    line-height: 118%;
-    letter-spacing: -0.24px;
-    margin: 0 0 8px;
-    @media (max-width: 1024px) {
-      font-size: 20px;
-    }
-  }
-  p {
-    margin: 0;
+    font-size: 2.25rem;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
   }
 
-  code,
-  .counter {
-    font-family: var(--font-mono);
-    display: inline-flex;
-    border-radius: 4px;
-    color: var(--foreground);
+  h2 {
+    font-size: 1.25rem;
+    line-height: 1.3;
   }
 
   code {
-    font-size: 15px;
-    line-height: 135%;
-    padding: 4px 8px;
-    background: var(--muted);
+    display: inline-flex;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    padding: 6px 12px;
+    border-radius: 10px;
+    color: var(--color-boxy-kraft-ink);
+    background: var(--color-boxy-kraft-soft);
   }
 }
 
 @layer components {
+  .app-header {
+    @apply mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-6 pt-16 pb-8 md:pt-8;
+  }
+
+  .page {
+    @apply mx-auto flex w-full max-w-3xl flex-col gap-4 px-6 pb-28;
+  }
+
+  .back-link {
+    @apply text-boxy-ink -ml-1.5 flex min-h-12 items-center gap-1 font-semibold no-underline;
+  }
+
+  .header-button {
+    @apply text-boxy-ink -mr-3 flex size-12 cursor-pointer items-center justify-center;
+  }
+
+  .menu-item {
+    @apply text-boxy-muted hover:text-boxy-ink flex min-h-11 w-full cursor-pointer items-center px-4 text-left font-semibold no-underline md:w-auto md:px-0;
+  }
+
+  .card {
+    @apply bg-boxy-surface text-boxy-ink rounded-2xl p-5 wrap-break-word shadow-sm;
+  }
+
   .form {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    width: min(320px, 100% - 32px);
+    width: 100%;
+    max-width: 28rem;
     margin: 0 auto;
-    text-align: left;
+
+    & label {
+      font-weight: 600;
+      margin-top: 8px;
+    }
 
     & input,
     & select,
     & textarea,
     & button {
       font: inherit;
-      padding: 6px 10px;
+      min-height: 3rem;
+      padding: 10px 16px;
       border: 1px solid var(--input);
-      border-radius: var(--radius-md);
+      border-radius: 1rem;
+    }
+
+    & input,
+    & select,
+    & textarea {
+      background: var(--card);
     }
 
     & button {
+      font-weight: 600;
+      border: 0;
+      color: var(--secondary-foreground);
       background: var(--secondary);
       cursor: pointer;
+
+      &:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+    }
+
+    & button[type='submit'] {
+      margin-top: 16px;
+      color: var(--primary-foreground);
+      background: var(--primary);
+    }
+
+    & [role='alert'] {
+      color: var(--destructive);
     }
 
     & ul {
@@ -243,12 +287,14 @@
     flex-direction: column;
     align-items: center;
     gap: 8px;
-    padding: 16px;
+    padding: 64px 24px 112px;
+    text-align: center;
 
     & button {
-      padding: 6px 10px;
-      border: 1px solid var(--input);
-      border-radius: var(--radius-md);
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: 1rem;
+      color: var(--secondary-foreground);
       background: var(--secondary);
       cursor: pointer;
     }
@@ -259,7 +305,7 @@
     width: 64px;
     height: 64px;
     border: 6px solid var(--border);
-    border-top-color: var(--brand);
+    border-top-color: var(--primary);
     border-radius: 50%;
     background: none;
     animation: spin 1s linear infinite;
@@ -294,10 +340,10 @@
     display: flex;
     align-items: center;
     gap: 24px;
-    padding: 16px 24px;
-    text-align: left;
+    padding: 16px 20px;
+    border-radius: 1.25rem;
     color: var(--foreground);
-    background: var(--brand-bg);
+    background: var(--secondary);
 
     & p {
       flex: 1;
@@ -312,9 +358,9 @@
       font-weight: 600;
       padding: 14px 28px;
       border: 0;
-      border-radius: 12px;
-      color: var(--background);
-      background: var(--brand);
+      border-radius: 1rem;
+      color: var(--primary-foreground);
+      background: var(--primary);
       cursor: pointer;
     }
 
@@ -331,7 +377,7 @@
     @media (max-width: 600px) {
       flex-wrap: wrap;
       gap: 12px;
-      padding: 12px;
+      padding: 16px;
 
       & p {
         order: 1;

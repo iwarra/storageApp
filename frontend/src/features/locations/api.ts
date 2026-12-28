@@ -7,6 +7,11 @@ const locationSchema = z.object({
   description: z.string().nullable(),
 })
 
+const locationSummarySchema = locationSchema.extend({
+  boxCount: z.number(),
+  itemCount: z.number(),
+})
+
 const locationDetailsSchema = locationSchema.extend({
   boxes: z.array(
     z.object({ code: z.string(), description: z.string().nullable() }),
@@ -20,7 +25,7 @@ export type SaveLocation = Pick<Location, 'name' | 'description'>
 const path = '/api/locations'
 
 export const getLocations = (signal?: AbortSignal) =>
-  request('GET', path, { signal, schema: z.array(locationSchema) })
+  request('GET', path, { signal, schema: z.array(locationSummarySchema) })
 
 export const getLocation = (id: number, signal?: AbortSignal) =>
   request('GET', `${path}/${id}`, { signal, schema: locationDetailsSchema })

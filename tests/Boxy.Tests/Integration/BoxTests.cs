@@ -133,6 +133,22 @@ public class BoxTests(ApiFactory factory)
         Assert.Equal(HttpStatusCode.BadRequest, (await owner.GetAsync($"{url}%20%20")).StatusCode);
     }
 
+    [Fact]
+    public async Task LocationListCountsBoxesAndItems()
+    {
+        var owner = await factory.CreateUserClientAsync("counts@example.com");
+        var attic = await CreateLocationAsync(owner, "Attic");
+        var cellar = await CreateLocationAsync(owner, "Cellar");
+        var box = await CreateBoxAsync(owner, attic.Id, "Winter clothes");
+        await CreateBoxAsync(owner, attic.Id, "Tools");
+        await owner.PostAsJsonAsync($"/api/boxes/{box.Code}/items", new SaveItemRequest("Gloves", null, 2));
+        await owner.PostAsJsonAsync($"/api/boxes/{box.Code}/items", new SaveItemRequest("Scarf", null));
+
+        Assert.Equal(
+            [attic with { BoxCount = 2, ItemCount = 2 }, cellar],
+            (await owner.GetFromJsonAsync<LocationDto[]>("/api/locations"))!);
+    }
+
     private static async Task<LocationDto> CreateLocationAsync(HttpClient client, string name)
     {
         var response = await client.PostAsJsonAsync("/api/locations", new SaveLocationRequest(name, null));

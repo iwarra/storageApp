@@ -6,11 +6,12 @@ import {
   notFound,
   useNavigate,
 } from '@tanstack/react-router'
+import { Plus } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
-import { Button } from '@/components/ui/button.tsx'
+import { Button, buttonVariants } from '@/components/ui/button.tsx'
 import Dialog, { AddDialog } from '../../components/Dialog.tsx'
 import { ApiError, unexpectedError } from '../../api/http.ts'
 import { boxDescriptionSchema } from '../../features/boxes/api.ts'
@@ -38,9 +39,9 @@ export const Route = createFileRoute('/_authenticated/locations/$locationId')({
   },
   component: LocationPage,
   notFoundComponent: () => (
-    <main>
+    <main className="page">
       <h1>Location not found</h1>
-      <Link to="/">My locations</Link>
+      <Link to="/home">My locations</Link>
     </main>
   ),
 })
@@ -110,11 +111,11 @@ function LocationPage() {
   } = useMutation(deleteLocationMutation(locationId))
 
   const remove = () => {
-    deleteLocation(undefined, { onSuccess: () => navigate({ to: '/' }) })
+    deleteLocation(undefined, { onSuccess: () => navigate({ to: '/home' }) })
   }
 
   return (
-    <main className="flex flex-col items-center gap-4 pb-8">
+    <main className="page">
       <h1>{location.name}</h1>
       {location.description && <p>{location.description}</p>}
 
@@ -148,17 +149,30 @@ function LocationPage() {
 
       {!isEditing && (
         <>
-          <h2>Boxes</h2>
+          <h2 className="mt-6">Boxes</h2>
+          <Link
+            to="/locations/$locationId"
+            params={{ locationId }}
+            search={{ add: true }}
+            className={buttonVariants()}
+          >
+            <Plus aria-hidden />
+            Add box
+          </Link>
           {location.boxes.length === 0 ? (
             <p>No boxes yet.</p>
           ) : (
-            <ul>
+            <ul className="flex flex-col gap-3">
               {location.boxes.map(({ code, description }) => (
                 <li key={code}>
-                  <Link to="/boxes/$code" params={{ code }}>
+                  <Link
+                    to="/boxes/$code"
+                    params={{ code }}
+                    className="card flex flex-col items-start gap-3 no-underline"
+                  >
                     <code>{code}</code>
+                    {description && <span>{description}</span>}
                   </Link>
-                  {description && `, ${description}`}
                 </li>
               ))}
             </ul>
@@ -172,7 +186,7 @@ function LocationPage() {
 
       <Dialog ref={confirmDialog} title={`Delete ${location.name}?`}>
         <p>Its boxes and their items are deleted too. This can't be undone.</p>
-        <form method="dialog" className="mt-4 flex justify-center gap-2">
+        <form method="dialog" className="mt-4 flex justify-end gap-2">
           <Button type="submit" variant="outline">
             Cancel
           </Button>

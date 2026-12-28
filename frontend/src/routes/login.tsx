@@ -19,7 +19,7 @@ export const Route = createFileRoute('/login')({
     redirect: z.string().optional().catch(undefined),
   }),
   beforeLoad: ({ context }) => {
-    if (context.auth.hasSession()) throw redirect({ to: '/' })
+    if (context.auth.hasSession()) throw redirect({ to: '/home' })
   },
   component: LoginPage,
 })
@@ -38,7 +38,7 @@ function LoginPage() {
   }
 
   return (
-    <main>
+    <main className="page max-w-124 pt-16">
       {/* reset fills both fields and clears their errors */}
       <DemoAccountBanner onAutofill={(demo) => form.reset(demo)} />
       <h1>Log in</h1>

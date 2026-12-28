@@ -11,12 +11,13 @@ import {
   notFound,
   useNavigate,
 } from '@tanstack/react-router'
+import { Plus } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
-import { Button } from '@/components/ui/button.tsx'
+import { Button, buttonVariants } from '@/components/ui/button.tsx'
 import Dialog, { AddDialog } from '../../components/Dialog.tsx'
 import { ApiError, unexpectedError } from '../../api/http.ts'
 import {
@@ -54,9 +55,9 @@ export const Route = createFileRoute('/_authenticated/boxes/$code')({
   },
   component: BoxPage,
   notFoundComponent: () => (
-    <main>
+    <main className="page">
       <h1>Box not found</h1>
-      <Link to="/">My locations</Link>
+      <Link to="/home">My locations</Link>
     </main>
   ),
 })
@@ -305,7 +306,7 @@ function DeleteItemForm({
     <>
       <p>This can't be undone.</p>
       {error && <p role="alert">{unexpectedError}</p>}
-      <div className="mt-4 flex justify-center gap-2">
+      <div className="mt-4 flex justify-end gap-2">
         <Button variant="outline" disabled={isPending} onClick={onClose}>
           Cancel
         </Button>
@@ -346,18 +347,29 @@ function Items({ code, items }: { code: string; items: Item[] }) {
 
   return (
     <>
-      <h2>Items</h2>
+      <h2 className="mt-6">Items</h2>
+      <Link
+        to="/boxes/$code"
+        params={{ code }}
+        search={{ add: true }}
+        className={buttonVariants()}
+      >
+        <Plus aria-hidden />
+        Add item
+      </Link>
       {items.length === 0 ? (
         <p>No items yet.</p>
       ) : (
-        <ul className="flex w-[min(24rem,100%-2rem)] flex-col divide-y">
+        <ul className="flex flex-col gap-3">
           {items.map((item) => (
-            <li key={item.id} className="py-3">
-              {item.name} × {item.quantity}
+            <li key={item.id} className="card">
+              <span className="font-bold">
+                {item.name} × {item.quantity}
+              </span>
               {item.description && (
                 <p className="text-muted-foreground">{item.description}</p>
               )}
-              <div className="mt-2 flex justify-center gap-2">
+              <div className="mt-4 flex flex-wrap gap-2">
                 <Button
                   variant="outline"
                   aria-label={`Edit ${item.name}`}
@@ -429,7 +441,7 @@ function BoxPage() {
   )
 
   return (
-    <main className="flex flex-col items-center gap-4 pb-8">
+    <main className="page">
       <h1 className="font-mono font-bold tracking-widest">{box.code}</h1>
       {box.description && <p>{box.description}</p>}
       <QRCodeSVG
@@ -437,6 +449,7 @@ function BoxPage() {
         title={`QR code for box ${box.code}`}
         size={160}
         marginSize={4}
+        className="shrink-0 rounded-2xl shadow-sm"
       />
       <Link to="/boxes/$code/label" params={{ code }}>
         Print label
@@ -478,7 +491,7 @@ function BoxPage() {
 
       <Dialog ref={confirmDialog} title={`Delete box ${box.code}?`}>
         <p>Its items are deleted too. This can't be undone.</p>
-        <form method="dialog" className="mt-4 flex justify-center gap-2">
+        <form method="dialog" className="mt-4 flex justify-end gap-2">
           <Button type="submit" variant="outline">
             Cancel
           </Button>

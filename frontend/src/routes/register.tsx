@@ -16,7 +16,7 @@ import { toast } from 'sonner'
 
 export const Route = createFileRoute('/register')({
   beforeLoad: ({ context }) => {
-    if (context.auth.hasSession()) throw redirect({ to: '/' })
+    if (context.auth.hasSession()) throw redirect({ to: '/home' })
   },
   component: RegisterPage,
 })
@@ -31,7 +31,7 @@ function RegisterPage() {
   const submit = (credentials: Credentials) => {
     mutate(credentials, {
       onSuccess: (loggedIn) => {
-        if (loggedIn) return navigate({ to: '/' })
+        if (loggedIn) return navigate({ to: '/home' })
         toast.success('Account created. Log in to continue.')
         return navigate({ to: '/login' })
       },
@@ -39,7 +39,7 @@ function RegisterPage() {
   }
 
   return (
-    <main>
+    <main className="page max-w-124 pt-16">
       <h1>Register</h1>
       <AuthForm
         form={form}

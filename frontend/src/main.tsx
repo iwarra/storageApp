@@ -27,6 +27,10 @@ createRoot(document.getElementById('root')!).render(
       <RouterProvider router={router} />
     </QueryClientProvider>
     <ServerLoader />
-    <Toaster />
+    <Toaster
+      position="top-center"
+      offset={{ top: 64 }}
+      mobileOffset={{ top: 64 }}
+    />
   </StrictMode>,
 )

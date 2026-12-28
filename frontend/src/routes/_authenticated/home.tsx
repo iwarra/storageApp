@@ -1,7 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
+import { Plus } from 'lucide-react'
 import { z } from 'zod'
 
+import { buttonVariants } from '@/components/ui/button.tsx'
+import { AddDialog } from '../../components/Dialog.tsx'
 import { unexpectedError } from '../../api/http.ts'
 import { itemSearchQuery } from '../../features/boxes/queries.ts'
 import LocationForm from '../../features/locations/LocationForm.tsx'
@@ -9,7 +12,7 @@ import LocationList from '../../features/locations/LocationList.tsx'
 import { createLocationMutation } from '../../features/locations/mutations.ts'
 import { locationsQuery } from '../../features/locations/queries.ts'
 
-export const Route = createFileRoute('/_authenticated/')({
+export const Route = createFileRoute('/_authenticated/home')({
   validateSearch: z.object({ q: z.coerce.string().trim().optional() }),
   loader: ({ context }) =>
     context.queryClient.ensureQueryData(locationsQuery()),
@@ -20,18 +23,19 @@ function SearchResults({ q }: { q: string }) {
   const { data: results, isLoading, error } = useQuery(itemSearchQuery(q))
 
   return (
-    <div className="flex flex-col items-center gap-4 py-4">
-      <Link to="/">My locations</Link>
-      <h1>Search results</h1>
+    <>
+      <h1>Results for “{q}”</h1>
       {isLoading && <p role="status">Searching…</p>}
       {error && <p role="alert">{unexpectedError}</p>}
       {results?.length === 0 && <p role="status">No items match “{q}”.</p>}
       {!!results?.length && (
-        <ul className="flex w-[min(24rem,100%-2rem)] flex-col divide-y">
+        <ul className="flex flex-col gap-3">
           {results.map(({ id, name, quantity, boxCode, locationName }) => (
-            <li key={id} className="py-3">
-              {name} × {quantity}
-              <p className="text-muted-foreground">
+            <li key={id} className="card">
+              <span className="font-bold">
+                {name} × {quantity}
+              </span>
+              <p className="text-muted-foreground mt-2">
                 {locationName} ›{' '}
                 <Link to="/boxes/$code" params={{ code: boxCode }}>
                   <code>{boxCode}</code>
@@ -41,59 +45,37 @@ function SearchResults({ q }: { q: string }) {
           ))}
         </ul>
       )}
-    </div>
+    </>
   )
 }
 
 function HomePage() {
-  const { auth } = Route.useRouteContext()
   const { q = '' } = Route.useSearch()
-  const navigate = Route.useNavigate()
-
-  const logout = async () => {
-    auth.logout()
-    await navigate({ to: '/login' })
-  }
 
   return (
-    <main>
-      <search>
-        <form
-          key={q}
-          className="form"
-          action={(data) =>
-            navigate({ search: { q: String(data.get('q')).trim() } })
-          }
-        >
-          <label htmlFor="search-q">Item name</label>
-          <input
-            id="search-q"
-            type="search"
-            name="q"
-            defaultValue={q}
-            maxLength={100}
-            required
-            pattern=".*\S.*"
-            title="Enter an item name."
-          />
-          <button type="submit">Search</button>
-        </form>
-      </search>
+    <main className={q ? 'page' : 'page gap-7 pt-6'}>
       {q ? (
         <SearchResults q={q} />
       ) : (
         <>
           <h1>My locations</h1>
-          <LocationForm
-            mutation={createLocationMutation()}
-            submitLabel="Add location"
-          />
+          <Link to="/home" search={{ add: true }} className={buttonVariants()}>
+            <Plus aria-hidden />
+            Add location
+          </Link>
           <LocationList />
         </>
       )}
-      <button type="button" onClick={logout}>
-        Log out
-      </button>
+      <AddDialog title="New location">
+        {(close) => (
+          <LocationForm
+            mutation={createLocationMutation()}
+            submitLabel="Add location"
+            onSaved={close}
+            onCancel={close}
+          />
+        )}
+      </AddDialog>
     </main>
   )
 }

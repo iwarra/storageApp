@@ -18,9 +18,9 @@ export const Route = createFileRoute('/_authenticated/boxes_/$code/label')({
   },
   component: LabelPage,
   notFoundComponent: () => (
-    <main>
+    <main className="page">
       <h1>Box not found</h1>
-      <Link to="/">My locations</Link>
+      <Link to="/home">My locations</Link>
     </main>
   ),
 })
@@ -30,15 +30,12 @@ function LabelPage() {
   const { data: box } = useSuspenseQuery(boxQuery(code))
 
   return (
-    <main className="flex flex-col items-center gap-4 py-8 print:gap-0 print:py-0">
+    <main className="page items-center print:gap-0 print:p-0">
       <style>
         {
           '@page { size: 50mm 30mm; margin: 0 } @media print { #root { min-height: 0 } #root > :not(main) { display: none } }'
         }
       </style>
-      <Link to="/boxes/$code" params={{ code }} className="print:hidden">
-        Back to box
-      </Link>
       <div className="border-kraft flex h-[30mm] w-[50mm] flex-col items-center justify-center border-2 bg-white">
         <QRCodeSVG
           value={boxUrl(box.code)}

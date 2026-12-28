@@ -1,4 +1,11 @@
-import { useId, type ComponentProps } from 'react'
+import { useNavigate, useSearch } from '@tanstack/react-router'
+import {
+  useEffect,
+  useId,
+  useRef,
+  type ComponentProps,
+  type ReactNode,
+} from 'react'
 
 type DialogProps = Omit<ComponentProps<'dialog'>, 'className' | 'title'> & {
   title: string
@@ -10,12 +17,54 @@ function Dialog({ title, children, ...props }: DialogProps) {
   return (
     <dialog
       aria-labelledby={titleId}
-      className="bg-popover text-popover-foreground m-auto w-[min(24rem,100%-2rem)] overscroll-contain rounded-lg border p-6 backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-black/50"
+      className="bg-popover text-popover-foreground m-auto w-[min(24rem,100%-2rem)] overscroll-contain rounded-[28px] border-0 p-6 shadow-xl backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-black/50"
+      {...{ closedby: 'any' }}
+      onClick={({ target, currentTarget, clientX, clientY }) => {
+        if ('closedBy' in HTMLDialogElement.prototype) return
+        if (target !== currentTarget) return
+        const { left, right, top, bottom } =
+          currentTarget.getBoundingClientRect()
+        const isOutside =
+          clientX < left || clientX > right || clientY < top || clientY > bottom
+        if (isOutside) currentTarget.close()
+      }}
       {...props}
     >
-      <h2 id={titleId}>{title}</h2>
+      <h2 id={titleId} className="mb-4">
+        {title}
+      </h2>
       {children}
     </dialog>
+  )
+}
+
+export function AddDialog({
+  title,
+  children,
+}: {
+  title: string
+  children: (close: () => void) => ReactNode
+}) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const { add = false } = useSearch({ strict: false })
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    if (add) ref.current?.showModal()
+    else ref.current?.close()
+  }, [add])
+
+  const close = () =>
+    navigate({
+      to: '.',
+      search: (previous) => ({ ...previous, add: undefined }),
+      replace: true,
+    })
+
+  return (
+    <Dialog ref={ref} title={title} onClose={() => add && close()}>
+      {add && children(close)}
+    </Dialog>
   )
 }
 
