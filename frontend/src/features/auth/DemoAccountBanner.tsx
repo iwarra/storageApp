@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Credentials } from './authApi.ts'
+import type { Credentials } from './api.ts'
 
 // A shared account for people who want to try the project
 const email = import.meta.env.VITE_DEMO_EMAIL

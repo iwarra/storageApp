@@ -1,8 +1,8 @@
 import { z } from 'zod'
-import { request } from '../api.ts'
-import { ApiError } from '../http.ts'
-import { waitForServer } from '../server/wakeServer.ts'
-import { saveTokens, tokensSchema } from './tokens.ts'
+import { request } from '../../api/client.ts'
+import { ApiError } from '../../api/http.ts'
+import { waitForServer } from '../../api/wakeServer.ts'
+import { saveTokens, tokensSchema } from '../../api/tokens.ts'
 
 export type Credentials = {
   email: string

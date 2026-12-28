@@ -8,9 +8,9 @@ import {
   register,
   registerErrorMessages,
   type Credentials,
-} from '../auth/authApi.ts'
-import AuthForm from '../auth/AuthForm.tsx'
-import { useCredentialsForm } from '../auth/useCredentialsForm.ts'
+} from '../features/auth/api.ts'
+import AuthForm from '../features/auth/AuthForm.tsx'
+import { useCredentialsForm } from '../features/auth/useCredentialsForm.ts'
 
 export const Route = createFileRoute('/register')({
   beforeLoad: ({ context }) => {

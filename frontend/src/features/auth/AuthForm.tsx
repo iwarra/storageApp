@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { UseFormReturn } from 'react-hook-form'
-import type { Credentials } from './authApi.ts'
+import type { Credentials } from './api.ts'
 
 type AuthFormProps = {
   form: UseFormReturn<Credentials>

@@ -4,7 +4,7 @@ import {
   isServerAwaited,
   retryServer,
   subscribeToServerStatus,
-} from './wakeServer.ts'
+} from '../api/wakeServer.ts'
 
 function ServerLoader() {
   const status = useSyncExternalStore(subscribeToServerStatus, getServerStatus)

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { getAccessToken } from './auth/tokens.ts'
+import { getAccessToken } from './tokens.ts'
 
 const apiUrl = import.meta.env.VITE_API_URL
 

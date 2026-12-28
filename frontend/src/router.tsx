@@ -1,5 +1,5 @@
 import { createRouter } from '@tanstack/react-router'
-import { auth } from './auth/session.ts'
+import { auth } from './api/session.ts'
 import { routeTree } from './routeTree.gen.ts'
 
 export const router = createRouter({ routeTree, context: { auth } })

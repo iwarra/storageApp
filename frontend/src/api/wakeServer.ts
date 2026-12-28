@@ -1,4 +1,4 @@
-import { send } from '../http.ts'
+import { send } from './http.ts'
 
 export type ServerStatus = 'checking' | 'waking' | 'unreachable' | 'ready'
 

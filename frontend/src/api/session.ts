@@ -1,5 +1,5 @@
-import { ApiError, send } from '../http.ts'
-import { waitForServer } from '../server/wakeServer.ts'
+import { ApiError, send } from './http.ts'
+import { waitForServer } from './wakeServer.ts'
 import {
   clearTokens,
   getAccessToken,

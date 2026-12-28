@@ -1,4 +1,4 @@
-import { refreshSession } from './auth/session.ts'
+import { refreshSession } from './session.ts'
 import { ApiError, send, type Method, type RequestOptions } from './http.ts'
 
 const pathsWithoutRefresh = ['/api/auth/login', '/api/auth/refresh']

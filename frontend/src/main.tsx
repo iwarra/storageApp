@@ -2,11 +2,11 @@ import { RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Toaster } from '@/components/ui/sonner.tsx'
-import { onSessionEnded } from './auth/session.ts'
+import { onSessionEnded } from './api/session.ts'
 import './index.css'
 import { router } from './router.tsx'
-import ServerLoader from './server/ServerLoader.tsx'
-import { startWaking } from './server/wakeServer.ts'
+import ServerLoader from './components/ServerLoader.tsx'
+import { startWaking } from './api/wakeServer.ts'
 
 onSessionEnded(() => {
   router.navigate({

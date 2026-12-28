@@ -27,7 +27,7 @@ async function fakeFetch(url: string, init: RequestInit) {
 const refreshCalls = () => calls.filter((path) => path === '/api/auth/refresh')
 
 async function load() {
-  const { request } = await import('../api.ts')
+  const { request } = await import('./client.ts')
   const session = await import('./session.ts')
   const tokens = await import('./tokens.ts')
   tokens.saveTokens({ accessToken: 'old', refreshToken: 'old-refresh' })

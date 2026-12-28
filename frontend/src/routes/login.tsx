@@ -5,11 +5,15 @@ import {
   useRouter,
 } from '@tanstack/react-router'
 import { z } from 'zod'
-import { login, loginErrorMessages, type Credentials } from '../auth/authApi.ts'
-import AuthForm from '../auth/AuthForm.tsx'
-import { useCredentialsForm } from '../auth/useCredentialsForm.ts'
-import DemoAccountBanner from '../auth/DemoAccountBanner.tsx'
-import { safeRedirect } from '../auth/safeRedirect.ts'
+import {
+  login,
+  loginErrorMessages,
+  type Credentials,
+} from '../features/auth/api.ts'
+import AuthForm from '../features/auth/AuthForm.tsx'
+import { useCredentialsForm } from '../features/auth/useCredentialsForm.ts'
+import DemoAccountBanner from '../features/auth/DemoAccountBanner.tsx'
+import { safeRedirect } from '../features/auth/safeRedirect.ts'
 
 export const Route = createFileRoute('/login')({
   validateSearch: z.object({
