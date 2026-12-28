@@ -26,11 +26,15 @@ export const updateBoxMutation = (code: string) =>
       ]),
   })
 
-export const deleteBoxMutation = (code: string) =>
+export const deleteBoxMutation = (
+  code: string,
+  leavePage: () => Promise<void>,
+) =>
   mutationOptions({
     mutationFn: () => deleteBox(code),
-    onSuccess: (_data, _variables, _result, { client }) => {
+    onSuccess: async (_data, _variables, _result, { client }) => {
+      await client.invalidateQueries({ queryKey: locationKeys.details() })
+      await leavePage()
       client.removeQueries({ queryKey: boxKeys.detail(code) })
-      return client.invalidateQueries({ queryKey: locationKeys.details() })
     },
   })

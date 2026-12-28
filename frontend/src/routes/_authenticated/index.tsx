@@ -1,7 +1,8 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 
-import AddLocationForm from '../../features/locations/AddLocationForm.tsx'
+import LocationForm from '../../features/locations/LocationForm.tsx'
 import LocationList from '../../features/locations/LocationList.tsx'
+import { createLocationMutation } from '../../features/locations/mutations.ts'
 import { locationsQuery } from '../../features/locations/queries.ts'
 
 export const Route = createFileRoute('/_authenticated/')({
@@ -22,7 +23,10 @@ function HomePage() {
   return (
     <main>
       <h1>My locations</h1>
-      <AddLocationForm />
+      <LocationForm
+        mutation={createLocationMutation()}
+        submitLabel="Add location"
+      />
       <LocationList />
       <button type="button" onClick={logout}>
         Log out

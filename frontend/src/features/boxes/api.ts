@@ -8,6 +8,12 @@ const boxSchema = z.object({
   locationName: z.string(),
 })
 
+export const boxNameSchema = z
+  .string()
+  .trim()
+  .min(1, 'Enter a name.')
+  .max(100, 'Use at most 100 characters.')
+
 export type Box = z.infer<typeof boxSchema>
 export type CreateBox = Pick<Box, 'name'>
 export type UpdateBox = Pick<Box, 'name'> & Partial<Pick<Box, 'locationId'>>

@@ -1,4 +1,5 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { locationsQuery } from './queries.ts'
 
 function LocationList() {
@@ -10,7 +11,9 @@ function LocationList() {
     <ul>
       {locations.map(({ id, name, address }) => (
         <li key={id}>
-          {name}
+          <Link to="/locations/$locationId" params={{ locationId: id }}>
+            {name}
+          </Link>
           {address && `, ${address}`}
         </li>
       ))}
