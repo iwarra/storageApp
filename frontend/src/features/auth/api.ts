@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { request } from '../../api/client.ts'
-import { ApiError } from '../../api/http.ts'
+import { ApiError, unexpectedError } from '../../api/http.ts'
 import { queryClient } from '../../api/queryClient.ts'
 import { waitForServer } from '../../api/wakeServer.ts'
 import { saveTokens, tokensSchema } from '../../api/tokens.ts'
@@ -13,8 +13,6 @@ export type Credentials = {
 const validationProblemSchema = z.object({
   errors: z.record(z.string(), z.array(z.string())),
 })
-
-const unexpectedError = ['Something went wrong. Try again.']
 
 export async function login(credentials: Credentials): Promise<void> {
   await waitForServer()
@@ -36,7 +34,7 @@ export function loginErrorMessages(error: unknown): string[] {
   if (error instanceof ApiError && error.status === 401) {
     return ['Email or password is wrong.']
   }
-  return unexpectedError
+  return [unexpectedError]
 }
 
 export function registerErrorMessages(error: unknown): string[] {
@@ -44,5 +42,5 @@ export function registerErrorMessages(error: unknown): string[] {
     const problem = validationProblemSchema.safeParse(error.body)
     if (problem.success) return Object.values(problem.data.errors).flat()
   }
-  return unexpectedError
+  return [unexpectedError]
 }

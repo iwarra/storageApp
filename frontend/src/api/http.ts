@@ -9,6 +9,8 @@ if (!apiUrl) {
   )
 }
 
+export const unexpectedError = 'Something went wrong. Try again.'
+
 export class ApiError extends Error {
   status: number
   body: unknown

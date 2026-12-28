@@ -1,6 +1,12 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 
+import AddLocationForm from '../../features/locations/AddLocationForm.tsx'
+import LocationList from '../../features/locations/LocationList.tsx'
+import { locationsQuery } from '../../features/locations/queries.ts'
+
 export const Route = createFileRoute('/_authenticated/')({
+  loader: ({ context }) =>
+    context.queryClient.ensureQueryData(locationsQuery()),
   component: HomePage,
 })
 
@@ -15,8 +21,9 @@ function HomePage() {
 
   return (
     <main>
-      <h1>Home</h1>
-      <p>Placeholder</p>
+      <h1>My locations</h1>
+      <AddLocationForm />
+      <LocationList />
       <button type="button" onClick={logout}>
         Log out
       </button>

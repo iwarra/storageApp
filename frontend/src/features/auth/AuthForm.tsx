@@ -26,7 +26,7 @@ function AuthForm({
   } = form
 
   return (
-    <form className="auth-form" onSubmit={handleSubmit(onSubmit)} noValidate>
+    <form className="form" onSubmit={handleSubmit(onSubmit)} noValidate>
       <label htmlFor="email">Email</label>
       <input
         id="email"
