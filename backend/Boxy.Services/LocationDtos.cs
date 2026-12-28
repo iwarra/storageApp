@@ -3,7 +3,7 @@ using Boxy.Data;
 
 namespace Boxy.Services;
 
-public record LocationDto(int Id, string Name, string? Description);
+public record LocationDto(int Id, string Name, string? Description, int BoxCount, int ItemCount);
 
 public record LocationDetailsDto(int Id, string Name, string? Description, IReadOnlyList<BoxSummaryDto> Boxes);
 

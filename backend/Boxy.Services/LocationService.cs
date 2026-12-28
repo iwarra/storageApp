@@ -73,5 +73,10 @@ public class LocationService(ILocationRepository locations, IBoxRepository boxes
         return true;
     }
 
-    private static LocationDto ToDto(Location location) => new(location.Id, location.Name, location.Description);
+    private static LocationDto ToDto(Location location) => new(
+        location.Id,
+        location.Name,
+        location.Description,
+        location.Boxes.Count,
+        location.Boxes.Sum(b => b.Items.Count));
 }
