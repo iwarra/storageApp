@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Boxy.Services;
 
@@ -11,8 +10,8 @@ public class BoxTests(ApiFactory factory)
     [Fact]
     public async Task AnotherUsersBoxReturns404()
     {
-        var owner = await CreateUserClientAsync("owner@example.com");
-        var other = await CreateUserClientAsync("other@example.com");
+        var owner = await factory.CreateUserClientAsync("owner@example.com");
+        var other = await factory.CreateUserClientAsync("other@example.com");
         var location = await CreateLocationAsync(owner, "Attic");
         var otherLocation = await CreateLocationAsync(other, "Cellar");
         var box = await CreateBoxAsync(owner, location.Id, "Winter clothes");
@@ -36,7 +35,7 @@ public class BoxTests(ApiFactory factory)
     [Fact]
     public async Task OwnerCanMoveAndDeleteABox()
     {
-        var client = await CreateUserClientAsync("mover@example.com");
+        var client = await factory.CreateUserClientAsync("mover@example.com");
         var attic = await CreateLocationAsync(client, "Attic");
         var hallway = await CreateLocationAsync(client, "Hallway");
         var box = await CreateBoxAsync(client, attic.Id, "Gloves");
@@ -55,17 +54,6 @@ public class BoxTests(ApiFactory factory)
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(url)).StatusCode);
     }
 
-    private async Task<HttpClient> CreateUserClientAsync(string email)
-    {
-        var client = factory.CreateClient();
-        var credentials = new { email, password = "Passw0rd!" };
-        (await client.PostAsJsonAsync("/api/auth/register", credentials)).EnsureSuccessStatusCode();
-        var login = await client.PostAsJsonAsync("/api/auth/login", credentials);
-        var tokens = await login.Content.ReadFromJsonAsync<Tokens>();
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tokens!.AccessToken);
-        return client;
-    }
-
     private static async Task<LocationDto> CreateLocationAsync(HttpClient client, string name)
     {
         var response = await client.PostAsJsonAsync("/api/locations", new SaveLocationRequest(name, null));
@@ -79,6 +67,4 @@ public class BoxTests(ApiFactory factory)
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return (await response.Content.ReadFromJsonAsync<BoxDto>())!;
     }
-
-    private sealed record Tokens(string AccessToken);
 }

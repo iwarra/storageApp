@@ -26,26 +26,38 @@ public class LocationService(ILocationRepository locations, IBoxRepository boxes
             [.. locationBoxes.Select(b => new BoxSummaryDto(b.Code, b.Name))]);
     }
 
-    public async Task<LocationDto> CreateAsync(SaveLocationRequest request, string userId, CancellationToken ct = default)
+    public async Task<LocationDto?> CreateAsync(SaveLocationRequest request, string userId, CancellationToken ct = default)
     {
-        var location = new Location { UserId = userId, Name = request.Name.Trim(), Address = request.Address?.Trim() };
+        var name = request.Name.Trim();
+        if (await locations.NameExistsAsync(name, userId, ct: ct))
+        {
+            return null;
+        }
+
+        var location = new Location { UserId = userId, Name = name, Address = request.Address?.Trim() };
         locations.Add(location);
         await unitOfWork.SaveChangesAsync(ct);
         return ToDto(location);
     }
 
-    public async Task<bool> UpdateAsync(int id, SaveLocationRequest request, string userId, CancellationToken ct = default)
+    public async Task<UpdateLocationResult> UpdateAsync(int id, SaveLocationRequest request, string userId, CancellationToken ct = default)
     {
         var location = await locations.GetByIdAsync(id, userId, ct);
         if (location is null)
         {
-            return false;
+            return UpdateLocationResult.NotFound;
         }
 
-        location.Name = request.Name.Trim();
+        var name = request.Name.Trim();
+        if (await locations.NameExistsAsync(name, userId, id, ct))
+        {
+            return UpdateLocationResult.NameTaken;
+        }
+
+        location.Name = name;
         location.Address = request.Address?.Trim();
         await unitOfWork.SaveChangesAsync(ct);
-        return true;
+        return UpdateLocationResult.Updated;
     }
 
     public async Task<bool> DeleteAsync(int id, string userId, CancellationToken ct = default)

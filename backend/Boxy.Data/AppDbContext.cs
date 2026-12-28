@@ -35,6 +35,7 @@ internal sealed class AppDbContext(DbContextOptions<AppDbContext> options)
         {
             location.Property(l => l.Name).HasMaxLength(Location.NameMaxLength);
             location.Property(l => l.Address).HasMaxLength(Location.AddressMaxLength);
+            location.HasIndex(l => new { l.UserId, l.Name }).IsUnique();
             location.HasOne<IdentityUser>()
                 .WithMany()
                 .HasForeignKey(l => l.UserId)

@@ -6,9 +6,9 @@ public interface ILocationService
 
     Task<LocationDetailsDto?> GetByIdAsync(int id, string userId, CancellationToken ct = default);
 
-    Task<LocationDto> CreateAsync(SaveLocationRequest request, string userId, CancellationToken ct = default);
+    Task<LocationDto?> CreateAsync(SaveLocationRequest request, string userId, CancellationToken ct = default);
 
-    Task<bool> UpdateAsync(int id, SaveLocationRequest request, string userId, CancellationToken ct = default);
+    Task<UpdateLocationResult> UpdateAsync(int id, SaveLocationRequest request, string userId, CancellationToken ct = default);
 
     Task<bool> DeleteAsync(int id, string userId, CancellationToken ct = default);
 }
