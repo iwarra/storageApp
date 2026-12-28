@@ -18,6 +18,7 @@ public static class RepositoryRegistration
 
         services.AddScoped<ILocationRepository, LocationRepository>();
         services.AddScoped<IBoxRepository, BoxRepository>();
+        services.AddScoped<IItemRepository, ItemRepository>();
 
         services.AddScoped<IDatabaseHealthService, DatabaseHealthService>();
 

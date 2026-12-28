@@ -22,8 +22,8 @@ public class LocationService(ILocationRepository locations, IBoxRepository boxes
         return new LocationDetailsDto(
             location.Id,
             location.Name,
-            location.Address,
-            [.. locationBoxes.Select(b => new BoxSummaryDto(b.Code, b.Name))]);
+            location.Description,
+            [.. locationBoxes.Select(b => new BoxSummaryDto(b.Code, b.Description))]);
     }
 
     public async Task<LocationDto?> CreateAsync(SaveLocationRequest request, string userId, CancellationToken ct = default)
@@ -34,7 +34,7 @@ public class LocationService(ILocationRepository locations, IBoxRepository boxes
             return null;
         }
 
-        var location = new Location { UserId = userId, Name = name, Address = request.Address?.Trim() };
+        var location = new Location { UserId = userId, Name = name, Description = request.Description?.Trim() };
         locations.Add(location);
         await unitOfWork.SaveChangesAsync(ct);
         return ToDto(location);
@@ -55,7 +55,7 @@ public class LocationService(ILocationRepository locations, IBoxRepository boxes
         }
 
         location.Name = name;
-        location.Address = request.Address?.Trim();
+        location.Description = request.Description?.Trim();
         await unitOfWork.SaveChangesAsync(ct);
         return UpdateLocationResult.Updated;
     }
@@ -73,5 +73,5 @@ public class LocationService(ILocationRepository locations, IBoxRepository boxes
         return true;
     }
 
-    private static LocationDto ToDto(Location location) => new(location.Id, location.Name, location.Address);
+    private static LocationDto ToDto(Location location) => new(location.Id, location.Name, location.Description);
 }

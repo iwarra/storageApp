@@ -3,9 +3,9 @@ using Boxy.Data;
 
 namespace Boxy.Services;
 
-public record LocationDto(int Id, string Name, string? Address);
+public record LocationDto(int Id, string Name, string? Description);
 
-public record LocationDetailsDto(int Id, string Name, string? Address, IReadOnlyList<BoxSummaryDto> Boxes);
+public record LocationDetailsDto(int Id, string Name, string? Description, IReadOnlyList<BoxSummaryDto> Boxes);
 
 public enum UpdateLocationResult
 {
@@ -16,4 +16,4 @@ public enum UpdateLocationResult
 
 public record SaveLocationRequest(
     [Required, StringLength(Location.NameMaxLength)] string Name,
-    [StringLength(Location.AddressMaxLength)] string? Address);
+    [StringLength(Location.DescriptionMaxLength)] string? Description);

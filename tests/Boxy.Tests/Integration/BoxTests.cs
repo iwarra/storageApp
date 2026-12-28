@@ -54,6 +54,30 @@ public class BoxTests(ApiFactory factory)
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(url)).StatusCode);
     }
 
+    [Fact]
+    public async Task OnlyTheOwnerCanAddAndSeeItems()
+    {
+        var owner = await factory.CreateUserClientAsync("items@example.com");
+        var other = await factory.CreateUserClientAsync("no-items@example.com");
+        var location = await CreateLocationAsync(owner, "Attic");
+        var box = await CreateBoxAsync(owner, location.Id, "Winter clothes");
+        var url = $"/api/boxes/{box.Code}";
+        var request = new CreateItemRequest(" Gloves ", null, 2);
+
+        Assert.Equal(HttpStatusCode.NotFound,
+            (await other.PostAsJsonAsync($"{url}/items", request)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await owner.PostAsJsonAsync($"{url}/items", request with { Quantity = 0 })).StatusCode);
+        var response = await owner.PostAsJsonAsync($"{url}/items", request);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var item = await response.Content.ReadFromJsonAsync<ItemDto>();
+        Assert.Equal(new ItemDto(item!.Id, "Gloves", null, 2), item);
+        var details = await owner.GetFromJsonAsync<BoxDetailsDto>(url);
+        Assert.Equal([item], details!.Items);
+        Assert.Equal(HttpStatusCode.NoContent, (await owner.DeleteAsync(url)).StatusCode);
+    }
+
     private static async Task<LocationDto> CreateLocationAsync(HttpClient client, string name)
     {
         var response = await client.PostAsJsonAsync("/api/locations", new SaveLocationRequest(name, null));
@@ -61,9 +85,9 @@ public class BoxTests(ApiFactory factory)
         return (await response.Content.ReadFromJsonAsync<LocationDto>())!;
     }
 
-    private static async Task<BoxDto> CreateBoxAsync(HttpClient client, int locationId, string name)
+    private static async Task<BoxDto> CreateBoxAsync(HttpClient client, int locationId, string description)
     {
-        var response = await client.PostAsJsonAsync($"/api/locations/{locationId}/boxes", new CreateBoxRequest(name));
+        var response = await client.PostAsJsonAsync($"/api/locations/{locationId}/boxes", new CreateBoxRequest(description));
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return (await response.Content.ReadFromJsonAsync<BoxDto>())!;
     }

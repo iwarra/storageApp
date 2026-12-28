@@ -14,6 +14,7 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
 builder.Services.AddRepositories(connectionString);
 builder.Services.AddScoped<ILocationService, LocationService>();
 builder.Services.AddScoped<IBoxService, BoxService>();
+builder.Services.AddScoped<IItemService, ItemService>();
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 

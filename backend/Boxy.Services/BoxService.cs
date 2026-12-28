@@ -2,12 +2,23 @@ using Boxy.Data;
 
 namespace Boxy.Services;
 
-public class BoxService(IBoxRepository boxes, ILocationRepository locations, IUnitOfWork unitOfWork) : IBoxService
+public class BoxService(IBoxRepository boxes, ILocationRepository locations, IItemRepository items, IUnitOfWork unitOfWork) : IBoxService
 {
-    public async Task<BoxDto?> GetByCodeAsync(string code, string userId, CancellationToken ct = default)
+    public async Task<BoxDetailsDto?> GetByCodeAsync(string code, string userId, CancellationToken ct = default)
     {
         var box = await boxes.GetByCodeAsync(code, userId, ct);
-        return box is null ? null : ToDto(box);
+        if (box is null)
+        {
+            return null;
+        }
+
+        var boxItems = await items.GetByBoxAsync(box.Id, userId, ct);
+        return new BoxDetailsDto(
+            box.Code,
+            box.Description,
+            box.LocationId,
+            box.Location.Name,
+            [.. boxItems.Select(i => new ItemDto(i.Id, i.Name, i.Description, i.Quantity))]);
     }
 
     public async Task<BoxDto?> CreateAsync(int locationId, CreateBoxRequest request, string userId, CancellationToken ct = default)
@@ -18,7 +29,7 @@ public class BoxService(IBoxRepository boxes, ILocationRepository locations, IUn
             return null;
         }
 
-        var box = new Box { Location = location, Code = await NewCodeAsync(ct), Name = request.Name.Trim() };
+        var box = new Box { Location = location, Code = await NewCodeAsync(ct), Description = request.Description?.Trim() };
         boxes.Add(box);
         await unitOfWork.SaveChangesAsync(ct);
         return ToDto(box);
@@ -44,7 +55,7 @@ public class BoxService(IBoxRepository boxes, ILocationRepository locations, IUn
             box.Location = target;
         }
 
-        box.Name = request.Name.Trim();
+        box.Description = request.Description?.Trim();
         await unitOfWork.SaveChangesAsync(ct);
         return true;
     }
@@ -75,5 +86,5 @@ public class BoxService(IBoxRepository boxes, ILocationRepository locations, IUn
         return code;
     }
 
-    private static BoxDto ToDto(Box box) => new(box.Code, box.Name, box.LocationId, box.Location.Name);
+    private static BoxDto ToDto(Box box) => new(box.Code, box.Description, box.LocationId, box.Location.Name);
 }

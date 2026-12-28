@@ -4,7 +4,7 @@ public class Location : IHasTimestamps
 {
     public const int NameMaxLength = 100;
 
-    public const int AddressMaxLength = 200;
+    public const int DescriptionMaxLength = 1000;
 
     public int Id { get; set; }
 
@@ -12,7 +12,7 @@ public class Location : IHasTimestamps
 
     public string Name { get; set; } = string.Empty;
 
-    public string? Address { get; set; }
+    public string? Description { get; set; }
 
     public List<Box> Boxes { get; set; } = [];
 

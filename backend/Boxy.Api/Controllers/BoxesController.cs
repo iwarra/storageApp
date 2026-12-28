@@ -10,7 +10,7 @@ namespace Boxy.Api.Controllers;
 public class BoxesController(IBoxService boxes) : ControllerBase
 {
     [HttpGet("boxes/{code}")]
-    public async Task<ActionResult<BoxDto>> GetByCode(string code, CancellationToken ct)
+    public async Task<ActionResult<BoxDetailsDto>> GetByCode(string code, CancellationToken ct)
     {
         var box = await boxes.GetByCodeAsync(code, User.GetUserId(), ct);
         return box is null ? NotFound() : box;

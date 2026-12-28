@@ -3,13 +3,15 @@ using Boxy.Data;
 
 namespace Boxy.Services;
 
-public record BoxDto(string Code, string Name, int LocationId, string LocationName);
+public record BoxDto(string Code, string? Description, int LocationId, string LocationName);
 
-public record BoxSummaryDto(string Code, string Name);
+public record BoxDetailsDto(string Code, string? Description, int LocationId, string LocationName, IReadOnlyList<ItemDto> Items);
+
+public record BoxSummaryDto(string Code, string? Description);
 
 public record CreateBoxRequest(
-    [Required, StringLength(Box.NameMaxLength)] string Name);
+    [StringLength(Box.DescriptionMaxLength)] string? Description);
 
 public record UpdateBoxRequest(
-    [Required, StringLength(Box.NameMaxLength)] string Name,
+    [StringLength(Box.DescriptionMaxLength)] string? Description,
     int? LocationId);

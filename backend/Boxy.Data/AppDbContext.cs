@@ -12,6 +12,8 @@ internal sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<Box> Boxes => Set<Box>();
 
+    public DbSet<Item> Items => Set<Item>();
+
     // Holds the Data Protection keys that sign and encrypt the bearer tokens
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
@@ -34,7 +36,7 @@ internal sealed class AppDbContext(DbContextOptions<AppDbContext> options)
         builder.Entity<Location>(location =>
         {
             location.Property(l => l.Name).HasMaxLength(Location.NameMaxLength);
-            location.Property(l => l.Address).HasMaxLength(Location.AddressMaxLength);
+            location.Property(l => l.Description).HasMaxLength(Location.DescriptionMaxLength);
             location.HasIndex(l => new { l.UserId, l.Name }).IsUnique();
             location.HasOne<IdentityUser>()
                 .WithMany()
@@ -44,12 +46,22 @@ internal sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
         builder.Entity<Box>(box =>
         {
-            box.Property(b => b.Name).HasMaxLength(Box.NameMaxLength);
+            box.Property(b => b.Description).HasMaxLength(Box.DescriptionMaxLength);
             box.Property(b => b.Code).HasMaxLength(Box.CodeLength).IsFixedLength();
             box.HasIndex(b => b.Code).IsUnique();
             box.HasOne(b => b.Location)
                 .WithMany(l => l.Boxes)
                 .HasForeignKey(b => b.LocationId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<Item>(item =>
+        {
+            item.Property(i => i.Name).HasMaxLength(Item.NameMaxLength);
+            item.Property(i => i.Description).HasMaxLength(Item.DescriptionMaxLength);
+            item.HasOne(i => i.Box)
+                .WithMany(b => b.Items)
+                .HasForeignKey(i => i.BoxId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
     }

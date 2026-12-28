@@ -7,7 +7,7 @@ internal sealed class BoxRepository(AppDbContext context) : IBoxRepository
     public async Task<IReadOnlyList<Box>> GetByLocationAsync(int locationId, string userId, CancellationToken ct = default) =>
         await context.Boxes.AsNoTracking()
             .Where(b => b.LocationId == locationId && b.Location.UserId == userId)
-            .OrderBy(b => b.Name)
+            .OrderBy(b => b.Code)
             .ToListAsync(ct);
 
     public Task<Box?> GetByCodeAsync(string code, string userId, CancellationToken ct = default) =>
