@@ -29,7 +29,7 @@ function LoginPage() {
   const search = Route.useSearch()
   const form = useCredentialsForm()
 
-  const { mutate, isPending, error } = useMutation(loginMutation())
+  const { mutate, isPending, isSuccess, error } = useMutation(loginMutation())
 
   const submit = (credentials: Credentials) => {
     mutate(credentials, {
@@ -50,7 +50,7 @@ function LoginPage() {
         submitLabel="Log in"
         passwordAutoComplete="current-password"
         onSubmit={submit}
-        isPending={isPending}
+        isPending={isPending || isSuccess}
         serverErrors={error ? loginErrorMessages(error) : []}
       />
       <p>

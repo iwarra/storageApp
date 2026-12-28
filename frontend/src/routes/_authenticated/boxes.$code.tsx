@@ -17,7 +17,7 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
 import { Button } from '@/components/ui/button.tsx'
-import Dialog from '../../components/Dialog.tsx'
+import Dialog, { AddDialog } from '../../components/Dialog.tsx'
 import { ApiError, unexpectedError } from '../../api/http.ts'
 import {
   boxDescriptionSchema,
@@ -117,7 +117,7 @@ function EditBoxForm({ box, onClose }: { box: Box; onClose: () => void }) {
       <button type="submit" disabled={isPending}>
         Save
       </button>
-      <button type="button" onClick={onClose}>
+      <button type="button" disabled={isPending} onClick={onClose}>
         Cancel
       </button>
     </form>
@@ -218,7 +218,7 @@ function ItemForm<TData>({
       <button type="submit" disabled={isPending}>
         {submitLabel}
       </button>
-      <button type="button" onClick={onClose}>
+      <button type="button" disabled={isPending} onClick={onClose}>
         Cancel
       </button>
     </form>
@@ -281,7 +281,7 @@ function MoveItemForm({
       <button type="submit" disabled={isPending || targets.length === 0}>
         Move
       </button>
-      <button type="button" onClick={onClose}>
+      <button type="button" disabled={isPending} onClick={onClose}>
         Cancel
       </button>
     </form>
@@ -306,7 +306,7 @@ function DeleteItemForm({
       <p>This can't be undone.</p>
       {error && <p role="alert">{unexpectedError}</p>}
       <div className="mt-4 flex justify-center gap-2">
-        <Button variant="outline" onClick={onClose}>
+        <Button variant="outline" disabled={isPending} onClick={onClose}>
           Cancel
         </Button>
         <Button
@@ -321,13 +321,10 @@ function DeleteItemForm({
   )
 }
 
-type ItemAction =
-  { type: 'add' } | { type: 'edit' | 'move' | 'delete'; item: Item }
+type ItemAction = { type: 'edit' | 'move' | 'delete'; item: Item }
 
 function actionTitle(action: ItemAction) {
   switch (action.type) {
-    case 'add':
-      return 'Add item'
     case 'edit':
       return `Edit ${action.item.name}`
     case 'move':
@@ -387,20 +384,12 @@ function Items({ code, items }: { code: string; items: Item[] }) {
           ))}
         </ul>
       )}
-      <Button onClick={() => setAction({ type: 'add' })}>Add item</Button>
 
       <Dialog
         ref={dialog}
         title={action ? actionTitle(action) : ''}
         onClose={() => setAction(undefined)}
       >
-        {action?.type === 'add' && (
-          <ItemForm
-            mutation={createItemMutation(code)}
-            submitLabel="Add"
-            onClose={close}
-          />
-        )}
         {action?.type === 'edit' && (
           <ItemForm
             item={action.item}
@@ -441,9 +430,6 @@ function BoxPage() {
 
   return (
     <main className="flex flex-col items-center gap-4 pb-8">
-      <Link to="/locations/$locationId" params={{ locationId: box.locationId }}>
-        {box.locationName}
-      </Link>
       <h1 className="font-mono font-bold tracking-widest">{box.code}</h1>
       {box.description && <p>{box.description}</p>}
       <QRCodeSVG
@@ -479,6 +465,16 @@ function BoxPage() {
       {deleteError && <p role="alert">{unexpectedError}</p>}
 
       {!isEditing && <Items code={code} items={box.items} />}
+
+      <AddDialog title="Add item">
+        {(close) => (
+          <ItemForm
+            mutation={createItemMutation(code)}
+            submitLabel="Add"
+            onClose={close}
+          />
+        )}
+      </AddDialog>
 
       <Dialog ref={confirmDialog} title={`Delete box ${box.code}?`}>
         <p>Its items are deleted too. This can't be undone.</p>

@@ -25,7 +25,8 @@ function RegisterPage() {
   const navigate = useNavigate()
   const form = useCredentialsForm()
 
-  const { mutate, isPending, error } = useMutation(registerMutation())
+  const { mutate, isPending, isSuccess, error } =
+    useMutation(registerMutation())
 
   const submit = (credentials: Credentials) => {
     mutate(credentials, {
@@ -45,7 +46,7 @@ function RegisterPage() {
         submitLabel="Create account"
         passwordAutoComplete="new-password"
         onSubmit={submit}
-        isPending={isPending}
+        isPending={isPending || isSuccess}
         serverErrors={error ? registerErrorMessages(error) : []}
       />
       <p>

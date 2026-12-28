@@ -96,7 +96,7 @@ function LocationForm<TData>({
         {submitLabel}
       </button>
       {onCancel && (
-        <button type="button" onClick={onCancel}>
+        <button type="button" disabled={isPending} onClick={onCancel}>
           Cancel
         </button>
       )}

@@ -11,7 +11,7 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
 import { Button } from '@/components/ui/button.tsx'
-import Dialog from '../../components/Dialog.tsx'
+import Dialog, { AddDialog } from '../../components/Dialog.tsx'
 import { ApiError, unexpectedError } from '../../api/http.ts'
 import { boxDescriptionSchema } from '../../features/boxes/api.ts'
 import { createBoxMutation } from '../../features/boxes/mutations.ts'
@@ -47,11 +47,16 @@ export const Route = createFileRoute('/_authenticated/locations/$locationId')({
 
 const newBoxSchema = z.object({ description: boxDescriptionSchema })
 
-function NewBoxForm({ locationId }: { locationId: number }) {
+function NewBoxForm({
+  locationId,
+  onClose,
+}: {
+  locationId: number
+  onClose: () => void
+}) {
   const {
     register,
     handleSubmit,
-    reset,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(newBoxSchema),
@@ -62,12 +67,12 @@ function NewBoxForm({ locationId }: { locationId: number }) {
   )
 
   const submit = handleSubmit((box) => {
-    mutate(box, { onSuccess: () => reset() })
+    mutate(box, { onSuccess: onClose })
   })
 
   return (
     <form className="form" onSubmit={submit} noValidate>
-      <label htmlFor="box-description">New box description (optional)</label>
+      <label htmlFor="box-description">Description (optional)</label>
       <textarea
         id="box-description"
         aria-invalid={!!errors.description}
@@ -84,6 +89,9 @@ function NewBoxForm({ locationId }: { locationId: number }) {
       <button type="submit" disabled={isPending}>
         Add box
       </button>
+      <button type="button" disabled={isPending} onClick={onClose}>
+        Cancel
+      </button>
     </form>
   )
 }
@@ -97,6 +105,7 @@ function LocationPage() {
   const {
     mutate: deleteLocation,
     isPending: isDeleting,
+    isSuccess: isDeleted,
     error: deleteError,
   } = useMutation(deleteLocationMutation(locationId))
 
@@ -106,7 +115,6 @@ function LocationPage() {
 
   return (
     <main className="flex flex-col items-center gap-4 pb-8">
-      <Link to="/">My locations</Link>
       <h1>{location.name}</h1>
       {location.description && <p>{location.description}</p>}
 
@@ -125,7 +133,7 @@ function LocationPage() {
           </Button>
           <Button
             variant="destructive"
-            disabled={isDeleting}
+            disabled={isDeleting || isDeleted}
             onClick={() =>
               location.boxes.length > 0
                 ? confirmDialog.current?.showModal()
@@ -155,9 +163,12 @@ function LocationPage() {
               ))}
             </ul>
           )}
-          <NewBoxForm locationId={locationId} />
         </>
       )}
+
+      <AddDialog title="New box">
+        {(close) => <NewBoxForm locationId={locationId} onClose={close} />}
+      </AddDialog>
 
       <Dialog ref={confirmDialog} title={`Delete ${location.name}?`}>
         <p>Its boxes and their items are deleted too. This can't be undone.</p>
