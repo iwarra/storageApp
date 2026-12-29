@@ -1,13 +1,10 @@
-import { createFileRoute, Link, redirect } from '@tanstack/react-router'
-import { Check, Plus, Search } from 'lucide-react'
+import { createFileRoute, Link } from '@tanstack/react-router'
+import { Check, Plus, Search, User } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useRef, useState } from 'react'
 import Header from '../components/Header.tsx'
 
 export const Route = createFileRoute('/')({
-  beforeLoad: ({ context }) => {
-    if (context.auth.hasSession()) throw redirect({ to: '/home' })
-  },
   component: WelcomePage,
 })
 
@@ -175,6 +172,9 @@ const codeChip =
 
 function WelcomePage() {
   const search = useSearchAnimation()
+  const { auth } = Route.useRouteContext()
+  const isLoggedIn = auth.hasSession()
+  const accountLabel = isLoggedIn ? 'My locations' : 'Log in'
 
   return (
     <div
@@ -190,13 +190,20 @@ function WelcomePage() {
           </a>
         }
       >
-        {sectionLinks.map(({ href, label }) => (
-          <a key={href} href={href} className="menu-item">
-            {label}
-          </a>
-        ))}
-        <Link to="/login" className="menu-item text-boxy-ink">
-          Log in
+        <div className="mr-6 hidden gap-8 md:flex">
+          {sectionLinks.map(({ href, label }) => (
+            <a key={href} href={href} className="menu-item">
+              {label}
+            </a>
+          ))}
+        </div>
+        <Link
+          to={isLoggedIn ? '/home' : '/login'}
+          aria-label={accountLabel}
+          title={accountLabel}
+          className="header-button mr-0"
+        >
+          <User aria-hidden />
         </Link>
       </Header>
 
@@ -205,7 +212,7 @@ function WelcomePage() {
         <section
           className={`${shell} grid items-center gap-12 pt-8 pb-20 lg:min-h-[47rem] lg:grid-cols-[1.2fr_1fr] lg:pb-24`}
         >
-          <div className="flex flex-col items-start gap-8">
+          <div className="flex flex-col items-start gap-8 sm:max-lg:items-center sm:max-lg:text-center">
             <h1 className="font-boxy text-boxy-ink m-0 text-5xl leading-[1.08] font-bold tracking-tight text-balance lg:text-6xl xl:text-7xl">
               Know what is in every box without opening it
             </h1>
@@ -213,17 +220,23 @@ function WelcomePage() {
               Give every box a code, list what's inside, and find it again in
               seconds.
             </p>
-            <div className="flex flex-wrap gap-4">
-              <Link to="/register" className={primaryButton}>
-                Sign up
+            {isLoggedIn ? (
+              <Link to="/home" className={primaryButton}>
+                My locations
               </Link>
-              <Link
-                to="/login"
-                className="bg-boxy-soft text-boxy-accent inline-flex min-h-14 items-center rounded-2xl px-8 font-semibold no-underline"
-              >
-                Try the demo
-              </Link>
-            </div>
+            ) : (
+              <div className="flex flex-wrap gap-4">
+                <Link to="/register" className={primaryButton}>
+                  Sign up
+                </Link>
+                <Link
+                  to="/login"
+                  className="bg-boxy-soft text-boxy-accent inline-flex min-h-14 items-center rounded-2xl px-8 font-semibold no-underline"
+                >
+                  Try the demo
+                </Link>
+              </div>
+            )}
           </div>
 
           <div
@@ -323,24 +336,28 @@ function WelcomePage() {
 
           <section
             id="qr"
-            className={`border-boxy-line grid grid-cols-12 items-center gap-y-6 border-t sm:grid-cols-1 sm:gap-16 lg:grid-cols-[2fr_3fr] ${sectionSpace}`}
+            className={`border-boxy-line grid grid-cols-12 items-center gap-y-6 border-t sm:grid-cols-1 sm:gap-12 lg:grid-cols-[2fr_3fr] lg:gap-16 ${sectionSpace}`}
           >
-            <div className="contents sm:flex sm:flex-col sm:gap-6">
+            <div className="contents sm:flex sm:flex-col sm:gap-6 sm:max-lg:items-center sm:max-lg:text-center">
               <h2 className={`${heading} col-span-full`}>
                 The label does the remembering
               </h2>
-              <p className={`${copy} col-start-1 col-end-7 max-w-md pr-3`}>
+              <p
+                className={`${copy} col-start-1 col-end-7 max-w-md pr-3 sm:max-lg:pr-0`}
+              >
                 Each label has a QR code and the box code under it, in three
                 sizes. Print it from the box page.
               </p>
-              <p className={`${copy} col-start-1 col-end-7 max-w-md pr-3`}>
+              <p
+                className={`${copy} col-start-1 col-end-7 max-w-md pr-3 sm:max-lg:pr-0`}
+              >
                 A label in plain sight gives nothing away: only you can open the
                 box it points to.
               </p>
             </div>
 
-            <div className="contents sm:grid sm:w-full sm:max-w-150 sm:justify-self-center">
-              <div className="col-span-full row-start-4 mt-6 mb-10 ml-[max(0px,calc(50%-221px))] grid w-[min(calc(50%+32px),252px)] *:[grid-area:1/1] sm:col-auto sm:row-auto sm:m-0 sm:mr-55 sm:mb-12 sm:w-70 sm:self-end sm:justify-self-end sm:[grid-area:1/1]">
+            <div className="contents sm:grid sm:w-full sm:max-w-125 sm:justify-self-center lg:max-w-150">
+              <div className="col-span-full row-start-4 mt-6 mb-10 ml-[max(0px,calc(50%-221px))] grid w-[min(calc(50%+32px),252px)] *:[grid-area:1/1] sm:col-auto sm:row-auto sm:m-0 sm:mr-55 sm:mb-0 lg:mb-12 sm:w-70 sm:self-center sm:justify-self-end sm:[grid-area:1/1] lg:self-end">
                 <div className="border-kraft m-4 flex aspect-square flex-col items-center justify-center gap-3 rounded-xl border-2 bg-white shadow-xl sm:m-5">
                   <QRCodeSVG
                     value={window.location.origin}
@@ -393,11 +410,14 @@ function WelcomePage() {
           >
             <section className="flex flex-col gap-10">
               <h2 className={heading}>Premium features</h2>
-              <ul role="list" className="flex flex-col gap-5">
+              <ul
+                role="list"
+                className="flex flex-col gap-5 sm:max-lg:grid sm:max-lg:grid-cols-3"
+              >
                 {premiumFeatures.map((feature) => (
                   <li
                     key={feature}
-                    className="text-2xl font-semibold lg:text-3xl"
+                    className="sm:max-lg:border-boxy-line text-2xl font-semibold sm:max-lg:border-t sm:max-lg:pt-6 sm:max-lg:text-xl lg:text-3xl"
                   >
                     {feature}
                   </li>
@@ -433,8 +453,11 @@ function WelcomePage() {
             <h2 className={`${heading} max-w-2xl`}>
               Pack it once. Find it any time.
             </h2>
-            <Link to="/register" className={primaryButton}>
-              Sign up
+            <Link
+              to={isLoggedIn ? '/home' : '/register'}
+              className={primaryButton}
+            >
+              {isLoggedIn ? 'My locations' : 'Sign up'}
             </Link>
           </section>
         </div>

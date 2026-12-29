@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-router'
 import { z } from 'zod'
 import { loginErrorMessages, type Credentials } from '../features/auth/api.ts'
+import Header from '../components/Header.tsx'
 import AuthForm from '../features/auth/AuthForm.tsx'
 import { loginMutation } from '../features/auth/mutations.ts'
 import { useCredentialsForm } from '../features/auth/useCredentialsForm.ts'
@@ -38,25 +39,39 @@ function LoginPage() {
   }
 
   return (
-    <main className="page max-w-124 pt-16">
-      <title>Log in · Boxy</title>
-      <h1>Log in</h1>
-      {search.sessionEnded && (
-        <p role="status">Your session has ended. Log in again.</p>
-      )}
-      {/* reset fills both fields and clears their errors */}
-      <DemoAccountBanner onAutofill={(demo) => form.reset(demo)} />
-      <AuthForm
-        form={form}
-        submitLabel="Log in"
-        passwordAutoComplete="current-password"
-        onSubmit={submit}
-        isPending={isPending || isSuccess}
-        serverErrors={error ? loginErrorMessages(error) : []}
+    <>
+      <Header
+        className="max-w-124"
+        start={
+          <Link
+            to="/"
+            className="text-boxy-ink flex min-h-11 items-center gap-3 text-2xl font-bold no-underline"
+          >
+            <img src="/favicon.svg" alt="" className="size-8" />
+            Boxy
+          </Link>
+        }
       />
-      <p>
-        <Link to="/register">Create an account</Link>
-      </p>
-    </main>
+      <main className="page max-w-124">
+        <title>Log in · Boxy</title>
+        <h1>Log in</h1>
+        {search.sessionEnded && (
+          <p role="status">Your session has ended. Log in again.</p>
+        )}
+        {/* reset fills both fields and clears their errors */}
+        <DemoAccountBanner onAutofill={(demo) => form.reset(demo)} />
+        <AuthForm
+          form={form}
+          submitLabel="Log in"
+          passwordAutoComplete="current-password"
+          onSubmit={submit}
+          isPending={isPending || isSuccess}
+          serverErrors={error ? loginErrorMessages(error) : []}
+        />
+        <p>
+          <Link to="/register">Create an account</Link>
+        </p>
+      </main>
+    </>
   )
 }

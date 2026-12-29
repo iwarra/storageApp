@@ -24,6 +24,7 @@ function AuthForm({
     handleSubmit,
     formState: { errors },
   } = form
+  const isNewPassword = passwordAutoComplete === 'new-password'
 
   return (
     <form className="form" onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -45,13 +46,26 @@ function AuthForm({
       )}
 
       <label htmlFor="password">Password</label>
+      {isNewPassword && (
+        <p id="password-hint" className="text-muted-foreground text-sm">
+          At least 6 characters, with an uppercase letter, a lowercase letter, a
+          number and a symbol.
+        </p>
+      )}
       <input
         id="password"
         type="password"
         autoComplete={passwordAutoComplete}
         required
         aria-invalid={!!errors.password}
-        aria-describedby={errors.password && 'password-error'}
+        aria-describedby={
+          [
+            isNewPassword && 'password-hint',
+            errors.password && 'password-error',
+          ]
+            .filter(Boolean)
+            .join(' ') || undefined
+        }
         {...register('password')}
       />
       {errors.password && (
