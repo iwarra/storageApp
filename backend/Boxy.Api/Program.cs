@@ -50,9 +50,6 @@ app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 app.MapGet("/health/db", async (IDatabaseHealthService db) =>
     await db.CanConnectAsync() ? Results.Ok(new { status = "ok" }) : Results.StatusCode(503));
 
-app.MapGet("/", () => "Hello World!");
-
-
 app.MapControllers();
 
 if (app.Environment.IsDevelopment())

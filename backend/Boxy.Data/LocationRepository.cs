@@ -4,13 +4,16 @@ namespace Boxy.Data;
 
 internal sealed class LocationRepository(AppDbContext context) : ILocationRepository
 {
-    public async Task<IReadOnlyList<Location>> GetAllAsync(string userId, CancellationToken ct = default) =>
+    public async Task<IReadOnlyList<LocationSummary>> GetAllAsync(string userId, CancellationToken ct = default) =>
         await context.Locations
-            .AsNoTracking()
-            .Include(l => l.Boxes)
-            .ThenInclude(b => b.Items)
             .Where(l => l.UserId == userId)
             .OrderBy(l => l.Name)
+            .Select(l => new LocationSummary(
+                l.Id,
+                l.Name,
+                l.Description,
+                l.Boxes.Count,
+                l.Boxes.SelectMany(b => b.Items).Count()))
             .ToListAsync(ct);
 
     public Task<Location?> GetByIdAsync(int id, string userId, CancellationToken ct = default) =>

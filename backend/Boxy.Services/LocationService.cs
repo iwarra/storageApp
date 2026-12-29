@@ -6,8 +6,8 @@ public class LocationService(ILocationRepository locations, IBoxRepository boxes
 {
     public async Task<IReadOnlyList<LocationDto>> GetAllAsync(string userId, CancellationToken ct = default)
     {
-        var userLocations = await locations.GetAllAsync(userId, ct);
-        return [.. userLocations.Select(ToDto)];
+        var summaries = await locations.GetAllAsync(userId, ct);
+        return [.. summaries.Select(s => new LocationDto(s.Id, s.Name, s.Description, s.BoxCount, s.ItemCount))];
     }
 
     public async Task<LocationDetailsDto?> GetByIdAsync(int id, string userId, CancellationToken ct = default)
@@ -37,7 +37,7 @@ public class LocationService(ILocationRepository locations, IBoxRepository boxes
         var location = new Location { UserId = userId, Name = name, Description = request.Description?.Trim() };
         locations.Add(location);
         await unitOfWork.SaveChangesAsync(ct);
-        return ToDto(location);
+        return new LocationDto(location.Id, location.Name, location.Description, 0, 0);
     }
 
     public async Task<UpdateLocationResult> UpdateAsync(int id, SaveLocationRequest request, string userId, CancellationToken ct = default)
@@ -72,11 +72,4 @@ public class LocationService(ILocationRepository locations, IBoxRepository boxes
         await unitOfWork.SaveChangesAsync(ct);
         return true;
     }
-
-    private static LocationDto ToDto(Location location) => new(
-        location.Id,
-        location.Name,
-        location.Description,
-        location.Boxes.Count,
-        location.Boxes.Sum(b => b.Items.Count));
 }

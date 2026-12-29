@@ -2,7 +2,7 @@ namespace Boxy.Data;
 
 public class Box : IHasTimestamps
 {
-    public const int DescriptionMaxLength = 1000;
+    public const int DescriptionMaxLength = 500;
 
     public const int CodeLength = 6;
 
