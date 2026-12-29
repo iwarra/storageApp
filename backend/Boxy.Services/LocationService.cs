@@ -23,7 +23,7 @@ public class LocationService(ILocationRepository locations, IBoxRepository boxes
             location.Id,
             location.Name,
             location.Description,
-            [.. locationBoxes.Select(b => new BoxSummaryDto(b.Code, b.Description))]);
+            [.. locationBoxes.Select(b => new BoxSummaryDto(b.Code, b.Description, b.Items.Count))]);
     }
 
     public async Task<LocationDto?> CreateAsync(SaveLocationRequest request, string userId, CancellationToken ct = default)

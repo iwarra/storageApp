@@ -7,7 +7,7 @@ public record BoxDto(string Code, string? Description, int LocationId, string Lo
 
 public record BoxDetailsDto(string Code, string? Description, int LocationId, string LocationName, IReadOnlyList<ItemDto> Items);
 
-public record BoxSummaryDto(string Code, string? Description);
+public record BoxSummaryDto(string Code, string? Description, int ItemCount);
 
 public record CreateBoxRequest(
     [StringLength(Box.DescriptionMaxLength)] string? Description);
