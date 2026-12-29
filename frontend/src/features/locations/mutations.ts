@@ -26,12 +26,16 @@ export const updateLocationMutation = (id: number) =>
       ]),
   })
 
-export const deleteLocationMutation = (id: number) =>
+export const deleteLocationMutation = (
+  id: number,
+  leavePage: () => Promise<void>,
+) =>
   mutationOptions({
     mutationFn: () => deleteLocation(id),
-    onSuccess: (_data, _variables, _result, { client }) => {
+    onSuccess: async (_data, _variables, _result, { client }) => {
+      await client.invalidateQueries({ queryKey: locationKeys.list() })
+      await leavePage()
       client.removeQueries({ queryKey: locationKeys.detail(id) })
       client.removeQueries({ queryKey: boxKeys.all })
-      return client.invalidateQueries({ queryKey: locationKeys.list() })
     },
   })

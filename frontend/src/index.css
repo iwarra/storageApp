@@ -335,62 +335,56 @@
     }
   }
 
-  /* One row across the whole page */
   .demo-banner {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: 24px;
-    padding: 16px 20px;
+    gap: 12px 8px;
+    padding: 16px;
+    border: 1px solid var(--border);
     border-radius: 1.25rem;
-    color: var(--foreground);
-    background: var(--secondary);
+    background: var(--card);
 
-    & p {
-      flex: 1;
-      min-width: 0;
-      margin: 0;
+    & h2 {
+      font-size: 1rem;
+    }
+
+    & dl {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 4px 12px;
+      font-size: 0.9375rem;
       overflow-wrap: anywhere;
     }
 
-    & button {
-      flex-shrink: 0;
-      font: inherit;
+    & dt {
+      color: var(--muted-foreground);
+    }
+
+    & dd {
       font-weight: 600;
-      padding: 14px 28px;
-      border: 0;
+    }
+
+    & button {
+      grid-column: 1 / -1;
+      min-height: 3rem;
+      font-weight: 600;
       border-radius: 1rem;
-      color: var(--primary-foreground);
-      background: var(--primary);
+      color: var(--secondary-foreground);
+      background: var(--secondary);
       cursor: pointer;
     }
 
     & .demo-banner-close {
-      padding: 0 8px;
-      font-size: 40px;
+      grid-area: 1 / 2;
+      min-height: 0;
+      padding: 0 4px;
+      font-size: 28px;
       font-weight: 400;
       line-height: 1;
-      color: inherit;
+      color: var(--muted-foreground);
       background: none;
-    }
-
-    /* On narrow screens the credentials move to their own row */
-    @media (max-width: 600px) {
-      flex-wrap: wrap;
-      gap: 12px;
-      padding: 16px;
-
-      & p {
-        order: 1;
-        flex-basis: 100%;
-      }
-
-      & button {
-        padding: 8px 12px;
-      }
-
-      & .demo-banner-close {
-        margin-left: auto;
-      }
     }
   }
 }

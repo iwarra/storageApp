@@ -27,7 +27,7 @@ export const createItemMutation = (code: string) =>
     onSuccess: (_data, _item, _result, { client }) =>
       Promise.all([
         client.invalidateQueries({ queryKey: boxKeys.detail(code) }),
-        client.invalidateQueries({ queryKey: locationKeys.list() }),
+        client.invalidateQueries({ queryKey: locationKeys.all }),
       ]),
   })
 
@@ -44,7 +44,7 @@ export const moveItemMutation = (id: number) =>
     onSuccess: (_data, _boxCode, _result, { client }) =>
       Promise.all([
         client.invalidateQueries({ queryKey: boxKeys.all }),
-        client.invalidateQueries({ queryKey: locationKeys.list() }),
+        client.invalidateQueries({ queryKey: locationKeys.all }),
       ]),
   })
 
@@ -54,7 +54,7 @@ export const deleteItemMutation = (code: string, id: number) =>
     onSuccess: (_data, _variables, _result, { client }) =>
       Promise.all([
         client.invalidateQueries({ queryKey: boxKeys.detail(code) }),
-        client.invalidateQueries({ queryKey: locationKeys.list() }),
+        client.invalidateQueries({ queryKey: locationKeys.all }),
       ]),
   })
 

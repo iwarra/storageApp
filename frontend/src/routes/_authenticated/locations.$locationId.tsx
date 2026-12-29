@@ -6,6 +6,7 @@ import {
   notFound,
   useNavigate,
 } from '@tanstack/react-router'
+import { Package } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -16,6 +17,7 @@ import { ApiError, unexpectedError } from '../../api/http.ts'
 import { boxDescriptionSchema } from '../../features/boxes/api.ts'
 import { createBoxMutation } from '../../features/boxes/mutations.ts'
 import LocationForm from '../../features/locations/LocationForm.tsx'
+import { icons } from '../../features/locations/icons.ts'
 import {
   deleteLocationMutation,
   updateLocationMutation,
@@ -110,11 +112,9 @@ function LocationPage() {
     isPending: isDeleting,
     isSuccess: isDeleted,
     error: deleteError,
-  } = useMutation(deleteLocationMutation(locationId))
-
-  const remove = () => {
-    deleteLocation(undefined, { onSuccess: () => navigate({ to: '/home' }) })
-  }
+  } = useMutation(
+    deleteLocationMutation(locationId, () => navigate({ to: '/home' })),
+  )
 
   const edit = () => {
     setIsEditing(true)
@@ -150,15 +150,26 @@ function LocationPage() {
         <p>No boxes yet.</p>
       ) : (
         <ul role="list" className="flex flex-col gap-3">
-          {location.boxes.map(({ code, description }) => (
+          {location.boxes.map(({ code, description, itemCount }, index) => (
             <li key={code}>
               <Link
                 to="/boxes/$code"
                 params={{ code }}
-                className="card flex flex-col items-start gap-3 no-underline"
+                className="card flex items-center gap-4 no-underline"
               >
-                <code>{code}</code>
-                {description && <span>{description}</span>}
+                <Package
+                  aria-hidden
+                  className={`size-11 shrink-0 ${icons[index % icons.length].color}`}
+                />
+                <span className="min-w-0 wrap-break-word">
+                  <span className="block font-bold">{description || code}</span>
+                  <span className="text-muted-foreground block">
+                    {description && `${code} · `}
+                    {itemCount === 0
+                      ? 'Empty'
+                      : `${itemCount} ${itemCount === 1 ? 'item' : 'items'}`}
+                  </span>
+                </span>
               </Link>
             </li>
           ))}
@@ -191,7 +202,11 @@ function LocationPage() {
           <Button type="submit" variant="outline">
             Cancel
           </Button>
-          <Button type="submit" variant="destructive" onClick={remove}>
+          <Button
+            type="submit"
+            variant="destructive"
+            onClick={() => deleteLocation()}
+          >
             Delete
           </Button>
         </form>

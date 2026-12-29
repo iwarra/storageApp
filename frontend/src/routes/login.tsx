@@ -39,13 +39,13 @@ function LoginPage() {
 
   return (
     <main className="page max-w-124 pt-16">
-      {/* reset fills both fields and clears their errors */}
-      <DemoAccountBanner onAutofill={(demo) => form.reset(demo)} />
       <title>Log in · Boxy</title>
       <h1>Log in</h1>
       {search.sessionEnded && (
         <p role="status">Your session has ended. Log in again.</p>
       )}
+      {/* reset fills both fields and clears their errors */}
+      <DemoAccountBanner onAutofill={(demo) => form.reset(demo)} />
       <AuthForm
         form={form}
         submitLabel="Log in"

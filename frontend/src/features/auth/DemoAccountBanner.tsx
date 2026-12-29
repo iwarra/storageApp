@@ -16,12 +16,13 @@ function DemoAccountBanner({ onAutofill }: DemoAccountBannerProps) {
 
   return (
     <aside className="demo-banner" aria-label="Demo account">
-      <button type="button" onClick={() => onAutofill({ email, password })}>
-        Autofill credentials
-      </button>
-      <p>
-        Email: <strong>{email}</strong> | Password: <strong>{password}</strong>
-      </p>
+      <h2>Try the demo account</h2>
+      <dl>
+        <dt>Email</dt>
+        <dd>{email}</dd>
+        <dt>Password</dt>
+        <dd>{password}</dd>
+      </dl>
       <button
         type="button"
         className="demo-banner-close"
@@ -29,6 +30,9 @@ function DemoAccountBanner({ onAutofill }: DemoAccountBannerProps) {
         onClick={() => setIsClosed(true)}
       >
         ×
+      </button>
+      <button type="button" onClick={() => onAutofill({ email, password })}>
+        Autofill credentials
       </button>
     </aside>
   )

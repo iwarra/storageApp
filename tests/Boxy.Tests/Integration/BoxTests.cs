@@ -48,7 +48,7 @@ public class BoxTests(ApiFactory factory)
             new BoxDto(box.Code, "Scarves", hallway.Id, "Hallway"),
             await client.GetFromJsonAsync<BoxDto>(url));
         var details = await client.GetFromJsonAsync<LocationDetailsDto>($"/api/locations/{hallway.Id}");
-        Assert.Equal([new BoxSummaryDto(box.Code, "Scarves")], details!.Boxes);
+        Assert.Equal([new BoxSummaryDto(box.Code, "Scarves", 0)], details!.Boxes);
 
         Assert.Equal(HttpStatusCode.NoContent, (await client.DeleteAsync(url)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(url)).StatusCode);

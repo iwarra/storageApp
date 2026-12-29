@@ -14,7 +14,11 @@ const locationSummarySchema = locationSchema.extend({
 
 const locationDetailsSchema = locationSchema.extend({
   boxes: z.array(
-    z.object({ code: z.string(), description: z.string().nullable() }),
+    z.object({
+      code: z.string(),
+      description: z.string().nullable(),
+      itemCount: z.number(),
+    }),
   ),
 })
 
