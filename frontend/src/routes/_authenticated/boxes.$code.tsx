@@ -514,7 +514,7 @@ function BoxPage() {
       <Link
         to="/boxes/$code/label"
         params={{ code }}
-        className="-my-2.75 py-2.75"
+        className="-my-2.75 self-start py-2.75"
       >
         Print label
       </Link>
