@@ -345,8 +345,8 @@ function WelcomePage() {
               <p
                 className={`${copy} col-start-1 col-end-7 max-w-md pr-3 sm:max-lg:pr-0`}
               >
-                Each label has a QR code and the box code under it, in three
-                sizes. Print it from the box page.
+                Each label has a QR code and the box code under it. Print it
+                from the box page. More sizes are coming soon.
               </p>
               <p
                 className={`${copy} col-start-1 col-end-7 max-w-md pr-3 sm:max-lg:pr-0`}

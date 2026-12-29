@@ -16,6 +16,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
+import { ClipboardCheck, FolderHeart, SquareList } from 'lucide-react'
 import { Button } from '@/components/ui/button.tsx'
 import Dialog, { AddDialog } from '../../components/Dialog.tsx'
 import { ApiError, unexpectedError } from '../../api/http.ts'
@@ -362,6 +363,12 @@ function actionTitle(action: ItemAction) {
   }
 }
 
+const itemIcons = [
+  { Icon: SquareList, color: 'text-indigo-600 dark:text-indigo-300' },
+  { Icon: FolderHeart, color: 'text-rose-600 dark:text-rose-300' },
+  { Icon: ClipboardCheck, color: 'text-emerald-700 dark:text-emerald-300' },
+]
+
 function Items({ code, items }: { code: string; items: Item[] }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [action, setAction] = useState<ItemAction>()
@@ -371,6 +378,8 @@ function Items({ code, items }: { code: string; items: Item[] }) {
   }, [action])
 
   const close = () => dialog.current?.close()
+
+  const idsByAge = items.map(({ id }) => id).sort((a, b) => a - b)
 
   return (
     <>
@@ -388,39 +397,55 @@ function Items({ code, items }: { code: string; items: Item[] }) {
         <p>No items yet.</p>
       ) : (
         <ul role="list" className="flex flex-col gap-3">
-          {items.map((item) => (
-            <li key={item.id} className="card">
-              <span className="font-bold">
-                {item.name} × {item.quantity}
-              </span>
-              {item.description && (
-                <p className="text-muted-foreground">{item.description}</p>
-              )}
-              <div className="mt-4 flex flex-wrap gap-2">
-                <Button
-                  variant="outline"
-                  aria-label={`Edit ${item.name}`}
-                  onClick={() => setAction({ type: 'edit', item })}
-                >
-                  Edit
-                </Button>
-                <Button
-                  variant="outline"
-                  aria-label={`Move ${item.name}`}
-                  onClick={() => setAction({ type: 'move', item })}
-                >
-                  Move
-                </Button>
-                <Button
-                  variant="destructive"
-                  aria-label={`Delete ${item.name}`}
-                  onClick={() => setAction({ type: 'delete', item })}
-                >
-                  Delete
-                </Button>
-              </div>
-            </li>
-          ))}
+          {items.map((item) => {
+            const { Icon, color } =
+              itemIcons[idsByAge.indexOf(item.id) % itemIcons.length]
+
+            return (
+              <li key={item.id} className="card">
+                <div className="flex items-center gap-4">
+                  <Icon
+                    aria-hidden
+                    strokeWidth={1.5}
+                    className={`size-11 shrink-0 ${color}`}
+                  />
+                  <div className="min-w-0">
+                    <span className="font-bold">
+                      {item.name} × {item.quantity}
+                    </span>
+                    {item.description && (
+                      <p className="text-muted-foreground">
+                        {item.description}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Button
+                    variant="outline"
+                    aria-label={`Edit ${item.name}`}
+                    onClick={() => setAction({ type: 'edit', item })}
+                  >
+                    Edit
+                  </Button>
+                  <Button
+                    variant="outline"
+                    aria-label={`Move ${item.name}`}
+                    onClick={() => setAction({ type: 'move', item })}
+                  >
+                    Move
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    aria-label={`Delete ${item.name}`}
+                    onClick={() => setAction({ type: 'delete', item })}
+                  >
+                    Delete
+                  </Button>
+                </div>
+              </li>
+            )
+          })}
         </ul>
       )}
 

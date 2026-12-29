@@ -159,6 +159,7 @@ function LocationPage() {
                 className="card flex items-center gap-4 no-underline"
               >
                 <Package
+                  strokeWidth={1.5}
                   aria-hidden
                   className={`size-11 shrink-0 ${icons[index % icons.length].color}`}
                 />

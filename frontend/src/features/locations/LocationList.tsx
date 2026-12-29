@@ -22,7 +22,11 @@ function LocationList() {
               params={{ locationId: id }}
               className="card flex h-full items-center gap-4 no-underline"
             >
-              <Icon aria-hidden className={`size-11 shrink-0 ${color}`} />
+              <Icon
+                aria-hidden
+                strokeWidth={1.5}
+                className={`size-11 shrink-0 ${color}`}
+              />
               <span className="min-w-0 wrap-break-word">
                 <span className="block font-bold">{name}</span>
                 {description && <span className="block">{description}</span>}
