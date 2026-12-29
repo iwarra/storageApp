@@ -5,7 +5,12 @@ import {
   useSuspenseQuery,
   type UseMutationOptions,
 } from '@tanstack/react-query'
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import {
+  createFileRoute,
+  Link,
+  notFound,
+  useNavigate,
+} from '@tanstack/react-router'
 import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -13,9 +18,8 @@ import { z } from 'zod'
 
 import { ClipboardCheck, FolderHeart, SquareList } from 'lucide-react'
 import { Button } from '@/components/ui/button.tsx'
-import Dialog, { AddDialog, ConfirmDelete } from '../../components/Dialog.tsx'
-import NotFound from '../../components/NotFound.tsx'
-import { orNotFound, unexpectedError } from '../../api/http.ts'
+import Dialog, { AddDialog } from '../../components/Dialog.tsx'
+import { ApiError, unexpectedError } from '../../api/http.ts'
 import {
   descriptionSchema,
   boxUrl,
@@ -38,18 +42,28 @@ import {
 } from '../../features/locations/queries.ts'
 
 export const Route = createFileRoute('/_authenticated/boxes/$code')({
-  loader: ({ context, params }) =>
-    orNotFound(
-      Promise.all([
+  loader: async ({ context, params }) => {
+    try {
+      await Promise.all([
         context.queryClient.query({
           ...boxQuery(params.code),
           staleTime: 'static',
         }),
         context.queryClient.query({ ...locationsQuery(), staleTime: 'static' }),
-      ]),
-    ),
+      ])
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) throw notFound()
+      throw error
+    }
+  },
   component: BoxPage,
-  notFoundComponent: () => <NotFound title="Box not found" />,
+  notFoundComponent: () => (
+    <main className="page">
+      <title>Box not found · Boxy</title>
+      <h1>Box not found</h1>
+      <Link to="/home">My locations</Link>
+    </main>
+  ),
 })
 
 const editBoxSchema = z.object({ description: descriptionSchema })
@@ -303,6 +317,39 @@ function MoveItemForm({
   )
 }
 
+function DeleteItemForm({
+  code,
+  item,
+  onClose,
+}: {
+  code: string
+  item: Item
+  onClose: () => void
+}) {
+  const { mutate, isPending, error } = useMutation(
+    deleteItemMutation(code, item.id),
+  )
+
+  return (
+    <>
+      <p>This can't be undone.</p>
+      {error && <p role="alert">{unexpectedError}</p>}
+      <div className="mt-4 flex justify-end gap-2">
+        <Button variant="outline" disabled={isPending} onClick={onClose}>
+          Cancel
+        </Button>
+        <Button
+          variant="destructive"
+          disabled={isPending}
+          onClick={() => mutate(undefined, { onSuccess: onClose })}
+        >
+          Delete
+        </Button>
+      </div>
+    </>
+  )
+}
+
 type ItemAction = { type: 'edit' | 'move' | 'delete'; item: Item }
 
 function actionTitle(action: ItemAction) {
@@ -419,28 +466,34 @@ function Items({ code, items }: { code: string; items: Item[] }) {
           <MoveItemForm code={code} item={action.item} onClose={close} />
         )}
         {action?.type === 'delete' && (
-          <ConfirmDelete
-            message="This can't be undone."
-            mutation={deleteItemMutation(code, action.item.id)}
-            onClose={close}
-          />
+          <DeleteItemForm code={code} item={action.item} onClose={close} />
         )}
       </Dialog>
     </>
   )
 }
 
-type BoxAction = 'edit' | 'move' | 'delete'
-
-const boxActionTitles = { edit: 'Edit', move: 'Move', delete: 'Delete' }
-
 function BoxPage() {
   const { code } = Route.useParams()
   const { data: box } = useSuspenseQuery(boxQuery(code))
-  const [action, setAction] = useState<BoxAction>()
+  const [action, setAction] = useState<'edit' | 'move'>()
   const actionDialog = useRef<HTMLDialogElement>(null)
+  const confirmDialog = useRef<HTMLDialogElement>(null)
   const navigate = useNavigate()
-  const open = (next: BoxAction) => {
+  const {
+    mutate: deleteBox,
+    isPending: isDeleting,
+    error: deleteError,
+  } = useMutation(
+    deleteBoxMutation(code, () =>
+      navigate({
+        to: '/locations/$locationId',
+        params: { locationId: box.locationId },
+      }),
+    ),
+  )
+
+  const open = (next: 'edit' | 'move') => {
     setAction(next)
     actionDialog.current?.showModal()
   }
@@ -461,7 +514,7 @@ function BoxPage() {
       <Link
         to="/boxes/$code/label"
         params={{ code }}
-        className="-my-2.75 self-start py-2.75"
+        className="-my-2.75 py-2.75"
       >
         Print label
       </Link>
@@ -473,40 +526,45 @@ function BoxPage() {
         <Button variant="outline" onClick={() => open('move')}>
           Move
         </Button>
-        <Button variant="destructive" onClick={() => open('delete')}>
+        <Button
+          variant="destructive"
+          disabled={isDeleting}
+          onClick={() => confirmDialog.current?.showModal()}
+        >
           Delete
         </Button>
       </div>
+      {deleteError && <p role="alert">{unexpectedError}</p>}
 
       <Items code={code} items={box.items} />
 
       <Dialog
         ref={actionDialog}
-        title={
-          action
-            ? `${boxActionTitles[action]} box ${box.code}${action === 'delete' ? '?' : ''}`
-            : ''
-        }
+        title={`${action === 'move' ? 'Move' : 'Edit'} box ${box.code}`}
         onClose={() => setAction(undefined)}
       >
         {action === 'edit' && <EditBoxForm box={box} onClose={close} />}
         {action === 'move' && <MoveBoxForm box={box} onClose={close} />}
-        {action === 'delete' && (
-          <ConfirmDelete
-            message={
-              box.items.length > 0
-                ? "Its items are deleted too. This can't be undone."
-                : "This can't be undone."
-            }
-            mutation={deleteBoxMutation(code, () =>
-              navigate({
-                to: '/locations/$locationId',
-                params: { locationId: box.locationId },
-              }),
-            )}
-            onClose={close}
-          />
-        )}
+      </Dialog>
+
+      <Dialog ref={confirmDialog} title={`Delete box ${box.code}?`}>
+        <p>
+          {box.items.length > 0
+            ? "Its items are deleted too. This can't be undone."
+            : "This can't be undone."}
+        </p>
+        <form method="dialog" className="mt-4 flex justify-end gap-2">
+          <Button type="submit" variant="outline">
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            variant="destructive"
+            onClick={() => deleteBox()}
+          >
+            Delete
+          </Button>
+        </form>
       </Dialog>
     </main>
   )
