@@ -11,7 +11,10 @@ import { boxQuery } from '../../features/boxes/queries.ts'
 export const Route = createFileRoute('/_authenticated/boxes_/$code/label')({
   loader: async ({ context, params }) => {
     try {
-      await context.queryClient.ensureQueryData(boxQuery(params.code))
+      await context.queryClient.query({
+        ...boxQuery(params.code),
+        staleTime: 'static',
+      })
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) throw notFound()
       throw error

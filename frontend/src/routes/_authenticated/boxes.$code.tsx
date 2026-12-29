@@ -44,8 +44,11 @@ export const Route = createFileRoute('/_authenticated/boxes/$code')({
   loader: async ({ context, params }) => {
     try {
       await Promise.all([
-        context.queryClient.ensureQueryData(boxQuery(params.code)),
-        context.queryClient.ensureQueryData(locationsQuery()),
+        context.queryClient.query({
+          ...boxQuery(params.code),
+          staleTime: 'static',
+        }),
+        context.queryClient.query({ ...locationsQuery(), staleTime: 'static' }),
       ])
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) throw notFound()

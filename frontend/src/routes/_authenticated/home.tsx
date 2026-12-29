@@ -13,7 +13,7 @@ import { locationsQuery } from '../../features/locations/queries.ts'
 export const Route = createFileRoute('/_authenticated/home')({
   validateSearch: z.object({ q: z.coerce.string().trim().optional() }),
   loader: ({ context }) =>
-    context.queryClient.ensureQueryData(locationsQuery()),
+    context.queryClient.query({ ...locationsQuery(), staleTime: 'static' }),
   component: HomePage,
 })
 

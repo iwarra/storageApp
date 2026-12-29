@@ -28,9 +28,10 @@ export const Route = createFileRoute('/_authenticated/locations/$locationId')({
   },
   loader: async ({ context, params }) => {
     try {
-      await context.queryClient.ensureQueryData(
-        locationQuery(params.locationId),
-      )
+      await context.queryClient.query({
+        ...locationQuery(params.locationId),
+        staleTime: 'static',
+      })
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) throw notFound()
       throw error
