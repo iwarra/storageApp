@@ -11,13 +11,12 @@ import {
   notFound,
   useNavigate,
 } from '@tanstack/react-router'
-import { Plus } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
-import { Button, buttonVariants } from '@/components/ui/button.tsx'
+import { Button } from '@/components/ui/button.tsx'
 import Dialog, { AddDialog } from '../../components/Dialog.tsx'
 import { ApiError, unexpectedError } from '../../api/http.ts'
 import {
@@ -56,29 +55,23 @@ export const Route = createFileRoute('/_authenticated/boxes/$code')({
   component: BoxPage,
   notFoundComponent: () => (
     <main className="page">
+      <title>Box not found · Boxy</title>
       <h1>Box not found</h1>
       <Link to="/home">My locations</Link>
     </main>
   ),
 })
 
-const editBoxSchema = z.object({
-  description: boxDescriptionSchema,
-  locationId: z.number(),
-})
+const editBoxSchema = z.object({ description: boxDescriptionSchema })
 
 function EditBoxForm({ box, onClose }: { box: Box; onClose: () => void }) {
-  const { data: locations } = useSuspenseQuery(locationsQuery())
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(editBoxSchema),
-    defaultValues: {
-      description: box.description ?? '',
-      locationId: box.locationId,
-    },
+    defaultValues: { description: box.description ?? '' },
   })
   const { mutate, isPending, error } = useMutation(updateBoxMutation(box.code))
 
@@ -102,21 +95,53 @@ function EditBoxForm({ box, onClose }: { box: Box; onClose: () => void }) {
         </p>
       )}
 
-      <label htmlFor="box-location">Location</label>
-      <select
-        id="box-location"
-        {...register('locationId', { valueAsNumber: true })}
-      >
-        {locations.map(({ id, name }) => (
-          <option key={id} value={id}>
-            {name}
-          </option>
-        ))}
-      </select>
-
       {error && <p role="alert">{unexpectedError}</p>}
       <button type="submit" disabled={isPending}>
         Save
+      </button>
+      <button type="button" disabled={isPending} onClick={onClose}>
+        Cancel
+      </button>
+    </form>
+  )
+}
+
+function MoveBoxForm({ box, onClose }: { box: Box; onClose: () => void }) {
+  const { data: locations } = useSuspenseQuery(locationsQuery())
+  const { mutate, isPending, error } = useMutation(updateBoxMutation(box.code))
+  const targets = locations.filter(({ id }) => id !== box.locationId)
+
+  return (
+    <form
+      className="form"
+      action={(data) =>
+        mutate(
+          {
+            description: box.description,
+            locationId: Number(data.get('locationId')),
+          },
+          { onSuccess: onClose },
+        )
+      }
+    >
+      {targets.length === 0 ? (
+        <p>There's no other location to move it to.</p>
+      ) : (
+        <>
+          <label htmlFor="box-location">Location</label>
+          <select id="box-location" name="locationId">
+            {targets.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </>
+      )}
+
+      {error && <p role="alert">{unexpectedError}</p>}
+      <button type="submit" disabled={isPending || targets.length === 0}>
+        Move
       </button>
       <button type="button" disabled={isPending} onClick={onClose}>
         Cancel
@@ -348,19 +373,19 @@ function Items({ code, items }: { code: string; items: Item[] }) {
   return (
     <>
       <h2 className="mt-6">Items</h2>
-      <Link
-        to="/boxes/$code"
-        params={{ code }}
-        search={{ add: true }}
-        className={buttonVariants()}
-      >
-        <Plus aria-hidden />
-        Add item
-      </Link>
+      <AddDialog label="Add item" title="Add item">
+        {(close) => (
+          <ItemForm
+            mutation={createItemMutation(code)}
+            submitLabel="Add"
+            onClose={close}
+          />
+        )}
+      </AddDialog>
       {items.length === 0 ? (
         <p>No items yet.</p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul role="list" className="flex flex-col gap-3">
           {items.map((item) => (
             <li key={item.id} className="card">
               <span className="font-bold">
@@ -424,7 +449,8 @@ function Items({ code, items }: { code: string; items: Item[] }) {
 function BoxPage() {
   const { code } = Route.useParams()
   const { data: box } = useSuspenseQuery(boxQuery(code))
-  const [isEditing, setIsEditing] = useState(false)
+  const [action, setAction] = useState<'edit' | 'move'>()
+  const actionDialog = useRef<HTMLDialogElement>(null)
   const confirmDialog = useRef<HTMLDialogElement>(null)
   const navigate = useNavigate()
   const {
@@ -440,8 +466,15 @@ function BoxPage() {
     ),
   )
 
+  const open = (next: 'edit' | 'move') => {
+    setAction(next)
+    actionDialog.current?.showModal()
+  }
+  const close = () => actionDialog.current?.close()
+
   return (
     <main className="page">
+      <title>{`Box ${box.code} · Boxy`}</title>
       <h1 className="font-mono font-bold tracking-widest">{box.code}</h1>
       {box.description && <p>{box.description}</p>}
       <QRCodeSVG
@@ -451,46 +484,48 @@ function BoxPage() {
         marginSize={4}
         className="shrink-0 rounded-2xl shadow-sm"
       />
-      <Link to="/boxes/$code/label" params={{ code }}>
+      <Link
+        to="/boxes/$code/label"
+        params={{ code }}
+        className="-my-2.75 py-2.75"
+      >
         Print label
       </Link>
 
-      {isEditing ? (
-        <EditBoxForm box={box} onClose={() => setIsEditing(false)} />
-      ) : (
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={() => setIsEditing(true)}>
-            Edit or move
-          </Button>
-          <Button
-            variant="destructive"
-            disabled={isDeleting}
-            onClick={() =>
-              box.items.length > 0
-                ? confirmDialog.current?.showModal()
-                : deleteBox()
-            }
-          >
-            Delete
-          </Button>
-        </div>
-      )}
+      <div className="flex gap-2">
+        <Button variant="outline" onClick={() => open('edit')}>
+          Edit
+        </Button>
+        <Button variant="outline" onClick={() => open('move')}>
+          Move
+        </Button>
+        <Button
+          variant="destructive"
+          disabled={isDeleting}
+          onClick={() => confirmDialog.current?.showModal()}
+        >
+          Delete
+        </Button>
+      </div>
       {deleteError && <p role="alert">{unexpectedError}</p>}
 
-      {!isEditing && <Items code={code} items={box.items} />}
+      <Items code={code} items={box.items} />
 
-      <AddDialog title="Add item">
-        {(close) => (
-          <ItemForm
-            mutation={createItemMutation(code)}
-            submitLabel="Add"
-            onClose={close}
-          />
-        )}
-      </AddDialog>
+      <Dialog
+        ref={actionDialog}
+        title={`${action === 'move' ? 'Move' : 'Edit'} box ${box.code}`}
+        onClose={() => setAction(undefined)}
+      >
+        {action === 'edit' && <EditBoxForm box={box} onClose={close} />}
+        {action === 'move' && <MoveBoxForm box={box} onClose={close} />}
+      </Dialog>
 
       <Dialog ref={confirmDialog} title={`Delete box ${box.code}?`}>
-        <p>Its items are deleted too. This can't be undone.</p>
+        <p>
+          {box.items.length > 0
+            ? "Its items are deleted too. This can't be undone."
+            : "This can't be undone."}
+        </p>
         <form method="dialog" className="mt-4 flex justify-end gap-2">
           <Button type="submit" variant="outline">
             Cancel

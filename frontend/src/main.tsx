@@ -18,6 +18,8 @@ onSessionEnded(() => {
   })
 })
 
+document.querySelector('title')?.remove()
+
 // Start waking the server as soon as the app loads
 startWaking()
 

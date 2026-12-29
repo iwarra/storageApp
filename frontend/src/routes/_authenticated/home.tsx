@@ -1,9 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { Plus } from 'lucide-react'
 import { z } from 'zod'
 
-import { buttonVariants } from '@/components/ui/button.tsx'
 import { AddDialog } from '../../components/Dialog.tsx'
 import { unexpectedError } from '../../api/http.ts'
 import { itemSearchQuery } from '../../features/boxes/queries.ts'
@@ -24,12 +22,13 @@ function SearchResults({ q }: { q: string }) {
 
   return (
     <>
+      <title>{`Results for “${q}” · Boxy`}</title>
       <h1>Results for “{q}”</h1>
       {isLoading && <p role="status">Searching…</p>}
       {error && <p role="alert">{unexpectedError}</p>}
       {results?.length === 0 && <p role="status">No items match “{q}”.</p>}
       {!!results?.length && (
-        <ul className="flex flex-col gap-3">
+        <ul role="list" className="flex flex-col gap-3">
           {results.map(({ id, name, quantity, boxCode, locationName }) => (
             <li key={id} className="card">
               <span className="font-bold">
@@ -37,7 +36,11 @@ function SearchResults({ q }: { q: string }) {
               </span>
               <p className="text-muted-foreground mt-2">
                 {locationName} ›{' '}
-                <Link to="/boxes/$code" params={{ code: boxCode }}>
+                <Link
+                  to="/boxes/$code"
+                  params={{ code: boxCode }}
+                  className="-my-1.25 inline-flex py-1.25"
+                >
                   <code>{boxCode}</code>
                 </Link>
               </p>
@@ -58,24 +61,21 @@ function HomePage() {
         <SearchResults q={q} />
       ) : (
         <>
+          <title>My locations · Boxy</title>
           <h1>My locations</h1>
-          <Link to="/home" search={{ add: true }} className={buttonVariants()}>
-            <Plus aria-hidden />
-            Add location
-          </Link>
+          <AddDialog label="Add location" title="New location">
+            {(close) => (
+              <LocationForm
+                mutation={createLocationMutation()}
+                submitLabel="Add location"
+                onSaved={close}
+                onCancel={close}
+              />
+            )}
+          </AddDialog>
           <LocationList />
         </>
-      )}
-      <AddDialog title="New location">
-        {(close) => (
-          <LocationForm
-            mutation={createLocationMutation()}
-            submitLabel="Add location"
-            onSaved={close}
-            onCancel={close}
-          />
-        )}
-      </AddDialog>
+      )}{' '}
     </main>
   )
 }

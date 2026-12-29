@@ -9,7 +9,7 @@ function LocationList() {
   if (locations.length === 0) return <p>No locations yet.</p>
 
   return (
-    <ul className="grid gap-5 sm:grid-cols-2">
+    <ul role="list" className="grid gap-5 sm:grid-cols-2">
       {locations.map(({ id, name, description, boxCount, itemCount }) => (
         <li key={id}>
           <Link

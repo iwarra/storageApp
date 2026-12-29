@@ -40,6 +40,7 @@ function RegisterPage() {
 
   return (
     <main className="page max-w-124 pt-16">
+      <title>Register · Boxy</title>
       <h1>Register</h1>
       <AuthForm
         form={form}

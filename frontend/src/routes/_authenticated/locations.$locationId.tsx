@@ -6,12 +6,11 @@ import {
   notFound,
   useNavigate,
 } from '@tanstack/react-router'
-import { Plus } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
-import { Button, buttonVariants } from '@/components/ui/button.tsx'
+import { Button } from '@/components/ui/button.tsx'
 import Dialog, { AddDialog } from '../../components/Dialog.tsx'
 import { ApiError, unexpectedError } from '../../api/http.ts'
 import { boxDescriptionSchema } from '../../features/boxes/api.ts'
@@ -40,6 +39,7 @@ export const Route = createFileRoute('/_authenticated/locations/$locationId')({
   component: LocationPage,
   notFoundComponent: () => (
     <main className="page">
+      <title>Location not found · Boxy</title>
       <h1>Location not found</h1>
       <Link to="/home">My locations</Link>
     </main>
@@ -101,6 +101,7 @@ function LocationPage() {
   const { locationId } = Route.useParams()
   const { data: location } = useSuspenseQuery(locationQuery(locationId))
   const [isEditing, setIsEditing] = useState(false)
+  const editDialog = useRef<HTMLDialogElement>(null)
   const confirmDialog = useRef<HTMLDialogElement>(null)
   const navigate = useNavigate()
   const {
@@ -114,78 +115,77 @@ function LocationPage() {
     deleteLocation(undefined, { onSuccess: () => navigate({ to: '/home' }) })
   }
 
+  const edit = () => {
+    setIsEditing(true)
+    editDialog.current?.showModal()
+  }
+  const closeEdit = () => editDialog.current?.close()
+
   return (
     <main className="page">
+      <title>{`${location.name} · Boxy`}</title>
       <h1>{location.name}</h1>
       {location.description && <p>{location.description}</p>}
 
-      {isEditing ? (
-        <LocationForm
-          location={location}
-          mutation={updateLocationMutation(locationId)}
-          submitLabel="Save"
-          onSaved={() => setIsEditing(false)}
-          onCancel={() => setIsEditing(false)}
-        />
-      ) : (
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={() => setIsEditing(true)}>
-            Edit
-          </Button>
-          <Button
-            variant="destructive"
-            disabled={isDeleting || isDeleted}
-            onClick={() =>
-              location.boxes.length > 0
-                ? confirmDialog.current?.showModal()
-                : remove()
-            }
-          >
-            Delete
-          </Button>
-        </div>
-      )}
+      <div className="flex gap-2">
+        <Button variant="outline" onClick={edit}>
+          Edit
+        </Button>
+        <Button
+          variant="destructive"
+          disabled={isDeleting || isDeleted}
+          onClick={() => confirmDialog.current?.showModal()}
+        >
+          Delete
+        </Button>
+      </div>
       {deleteError && <p role="alert">{unexpectedError}</p>}
 
-      {!isEditing && (
-        <>
-          <h2 className="mt-6">Boxes</h2>
-          <Link
-            to="/locations/$locationId"
-            params={{ locationId }}
-            search={{ add: true }}
-            className={buttonVariants()}
-          >
-            <Plus aria-hidden />
-            Add box
-          </Link>
-          {location.boxes.length === 0 ? (
-            <p>No boxes yet.</p>
-          ) : (
-            <ul className="flex flex-col gap-3">
-              {location.boxes.map(({ code, description }) => (
-                <li key={code}>
-                  <Link
-                    to="/boxes/$code"
-                    params={{ code }}
-                    className="card flex flex-col items-start gap-3 no-underline"
-                  >
-                    <code>{code}</code>
-                    {description && <span>{description}</span>}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
-      )}
-
-      <AddDialog title="New box">
+      <h2 className="mt-6">Boxes</h2>
+      <AddDialog label="Add box" title="New box">
         {(close) => <NewBoxForm locationId={locationId} onClose={close} />}
       </AddDialog>
+      {location.boxes.length === 0 ? (
+        <p>No boxes yet.</p>
+      ) : (
+        <ul role="list" className="flex flex-col gap-3">
+          {location.boxes.map(({ code, description }) => (
+            <li key={code}>
+              <Link
+                to="/boxes/$code"
+                params={{ code }}
+                className="card flex flex-col items-start gap-3 no-underline"
+              >
+                <code>{code}</code>
+                {description && <span>{description}</span>}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <Dialog
+        ref={editDialog}
+        title={`Edit ${location.name}`}
+        onClose={() => setIsEditing(false)}
+      >
+        {isEditing && (
+          <LocationForm
+            location={location}
+            mutation={updateLocationMutation(locationId)}
+            submitLabel="Save"
+            onSaved={closeEdit}
+            onCancel={closeEdit}
+          />
+        )}
+      </Dialog>
 
       <Dialog ref={confirmDialog} title={`Delete ${location.name}?`}>
-        <p>Its boxes and their items are deleted too. This can't be undone.</p>
+        <p>
+          {location.boxes.length > 0
+            ? "Its boxes and their items are deleted too. This can't be undone."
+            : "This can't be undone."}
+        </p>
         <form method="dialog" className="mt-4 flex justify-end gap-2">
           <Button type="submit" variant="outline">
             Cancel

@@ -1,4 +1,5 @@
 import { useNavigate, useSearch } from '@tanstack/react-router'
+import { Plus } from 'lucide-react'
 import {
   useEffect,
   useId,
@@ -6,6 +7,8 @@ import {
   type ComponentProps,
   type ReactNode,
 } from 'react'
+
+import { Button } from '@/components/ui/button.tsx'
 
 type DialogProps = Omit<ComponentProps<'dialog'>, 'className' | 'title'> & {
   title: string
@@ -39,9 +42,11 @@ function Dialog({ title, children, ...props }: DialogProps) {
 }
 
 export function AddDialog({
+  label,
   title,
   children,
 }: {
+  label: string
   title: string
   children: (close: () => void) => ReactNode
 }) {
@@ -61,10 +66,22 @@ export function AddDialog({
       replace: true,
     })
 
+  const open = () =>
+    navigate({
+      to: '.',
+      search: (previous) => ({ ...previous, add: true }),
+    })
+
   return (
-    <Dialog ref={ref} title={title} onClose={() => add && close()}>
-      {add && children(close)}
-    </Dialog>
+    <>
+      <Button onClick={open}>
+        <Plus aria-hidden className="size-4.5" />
+        {label}
+      </Button>
+      <Dialog ref={ref} title={title} onClose={() => add && close()}>
+        {add && children(close)}
+      </Dialog>
+    </>
   )
 }
 

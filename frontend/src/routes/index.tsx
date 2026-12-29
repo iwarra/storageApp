@@ -200,6 +200,7 @@ function WelcomePage() {
         </Link>
       </Header>
 
+      <title>Boxy · Find what's in every box</title>
       <main>
         <section
           className={`${shell} grid items-center gap-12 pt-8 pb-20 lg:min-h-[47rem] lg:grid-cols-[1.2fr_1fr] lg:pb-24`}
@@ -273,7 +274,10 @@ function WelcomePage() {
 
         <section id="how" className={`${shell} ${sectionSpace}`}>
           <h2 className={heading}>How it works</h2>
-          <ol className="grid gap-12 pt-16 sm:grid-cols-2 lg:grid-cols-4">
+          <ol
+            role="list"
+            className="grid gap-12 pt-16 sm:grid-cols-2 lg:grid-cols-4"
+          >
             {steps.map(({ title, text }, index) => (
               <li key={title} className="flex flex-col items-start gap-4">
                 <span
@@ -298,7 +302,10 @@ function WelcomePage() {
               <h2 className={heading}>Free features</h2>
               <p className={copy}>Available now, with every account.</p>
             </div>
-            <ul className="grid content-start gap-x-10 sm:grid-cols-2">
+            <ul
+              role="list"
+              className="grid content-start gap-x-10 sm:grid-cols-2"
+            >
               {freeFeatures.map((feature) => (
                 <li
                   key={feature}
@@ -323,8 +330,8 @@ function WelcomePage() {
                 The label does the remembering
               </h2>
               <p className={`${copy} col-start-1 col-end-7 max-w-md pr-3`}>
-                Each label is 50 × 30 mm, with a QR code and the box code under
-                it. Print it from the box page.
+                Each label has a QR code and the box code under it, in three
+                sizes. Print it from the box page.
               </p>
               <p className={`${copy} col-start-1 col-end-7 max-w-md pr-3`}>
                 A label in plain sight gives nothing away: only you can open the
@@ -366,7 +373,7 @@ function WelcomePage() {
                   </p>
                   <p className="text-boxy-muted">Attic</p>
                 </div>
-                <ul>
+                <ul role="list">
                   {boxContents.map(({ name, quantity }) => (
                     <li
                       key={name}
@@ -386,7 +393,7 @@ function WelcomePage() {
           >
             <section className="flex flex-col gap-10">
               <h2 className={heading}>Premium features</h2>
-              <ul className="flex flex-col gap-5">
+              <ul role="list" className="flex flex-col gap-5">
                 {premiumFeatures.map((feature) => (
                   <li
                     key={feature}
