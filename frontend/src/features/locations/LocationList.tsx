@@ -22,7 +22,8 @@ function LocationList() {
               <span className="block font-bold">{name}</span>
               {description && <span className="block">{description}</span>}
               <span className="text-muted-foreground block">
-                {boxCount} {boxCount === 1 ? 'box' : 'boxes'} · {itemCount}{' '}
+                {boxCount} {boxCount === 1 ? 'box' : 'boxes'} ·{' '}
+                {`${itemCount} `}
                 {itemCount === 1 ? 'item' : 'items'}
               </span>
             </span>

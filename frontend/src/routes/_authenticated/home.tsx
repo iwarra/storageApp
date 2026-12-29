@@ -35,7 +35,7 @@ function SearchResults({ q }: { q: string }) {
                 {name} × {quantity}
               </span>
               <p className="text-muted-foreground mt-2">
-                {locationName} ›{' '}
+                {`${locationName} › `}
                 <Link
                   to="/boxes/$code"
                   params={{ code: boxCode }}
@@ -75,7 +75,7 @@ function HomePage() {
           </AddDialog>
           <LocationList />
         </>
-      )}{' '}
+      )}
     </main>
   )
 }
