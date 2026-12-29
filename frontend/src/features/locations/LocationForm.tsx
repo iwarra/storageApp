@@ -3,6 +3,7 @@ import { useMutation, type UseMutationOptions } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { ApiError, unexpectedError } from '../../api/http.ts'
+import { descriptionSchema } from '../boxes/api.ts'
 import type { Location, SaveLocation } from './api.ts'
 
 const locationFormSchema = z.object({
@@ -10,12 +11,8 @@ const locationFormSchema = z.object({
     .string()
     .trim()
     .min(1, 'Enter a name.')
-    .max(100, 'Use at most 100 characters.'),
-  description: z
-    .string()
-    .trim()
-    .max(1000, 'Use at most 1000 characters.')
-    .transform((description) => description || null),
+    .max(80, 'Use at most 80 characters.'),
+  description: descriptionSchema,
 })
 
 function errorMessage(error: Error) {
@@ -70,6 +67,7 @@ function LocationForm<TData>({
         autoFocus={!!location}
         aria-invalid={!!errors.name}
         aria-describedby={errors.name && 'location-name-error'}
+        maxLength={80}
         {...register('name')}
       />
       {errors.name && (
@@ -83,6 +81,7 @@ function LocationForm<TData>({
         id="location-description"
         aria-invalid={!!errors.description}
         aria-describedby={errors.description && 'location-description-error'}
+        maxLength={500}
         {...register('description')}
       />
       {errors.description && (

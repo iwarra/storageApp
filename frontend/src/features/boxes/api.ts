@@ -27,10 +27,10 @@ const searchResultsSchema = z.array(
   }),
 )
 
-export const boxDescriptionSchema = z
+export const descriptionSchema = z
   .string()
   .trim()
-  .max(1000, 'Use at most 1000 characters.')
+  .max(500, 'Use at most 500 characters.')
   .transform((description) => description || null)
 
 export type Box = z.infer<typeof boxSchema>

@@ -75,7 +75,6 @@ function Layout() {
   return (
     <>
       <Header
-        inline
         start={
           back ? (
             <Link {...back.link} className="back-link min-w-0">
@@ -85,7 +84,7 @@ function Layout() {
             </Link>
           ) : (
             <Link
-              to="/home"
+              to="/"
               className="text-boxy-ink flex min-h-11 items-center gap-3 text-2xl font-bold no-underline"
             >
               <img src="/favicon.svg" alt="" className="size-8" />
@@ -135,7 +134,7 @@ function Layout() {
               type="search"
               name="q"
               defaultValue={q}
-              maxLength={100}
+              maxLength={80}
               required
               pattern=".*\S.*"
               title="Enter an item name."

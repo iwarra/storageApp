@@ -14,7 +14,7 @@ import { z } from 'zod'
 import { Button } from '@/components/ui/button.tsx'
 import Dialog, { AddDialog } from '../../components/Dialog.tsx'
 import { ApiError, unexpectedError } from '../../api/http.ts'
-import { boxDescriptionSchema } from '../../features/boxes/api.ts'
+import { descriptionSchema } from '../../features/boxes/api.ts'
 import { createBoxMutation } from '../../features/boxes/mutations.ts'
 import LocationForm from '../../features/locations/LocationForm.tsx'
 import { icons } from '../../features/locations/icons.ts'
@@ -49,7 +49,7 @@ export const Route = createFileRoute('/_authenticated/locations/$locationId')({
   ),
 })
 
-const newBoxSchema = z.object({ description: boxDescriptionSchema })
+const newBoxSchema = z.object({ description: descriptionSchema })
 
 function NewBoxForm({
   locationId,
@@ -81,6 +81,7 @@ function NewBoxForm({
         id="box-description"
         aria-invalid={!!errors.description}
         aria-describedby={errors.description && 'box-description-error'}
+        maxLength={500}
         {...register('description')}
       />
       {errors.description && (

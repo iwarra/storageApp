@@ -20,7 +20,7 @@ import { Button } from '@/components/ui/button.tsx'
 import Dialog, { AddDialog } from '../../components/Dialog.tsx'
 import { ApiError, unexpectedError } from '../../api/http.ts'
 import {
-  boxDescriptionSchema,
+  descriptionSchema,
   boxUrl,
   type Box,
   type Item,
@@ -65,7 +65,7 @@ export const Route = createFileRoute('/_authenticated/boxes/$code')({
   ),
 })
 
-const editBoxSchema = z.object({ description: boxDescriptionSchema })
+const editBoxSchema = z.object({ description: descriptionSchema })
 
 function EditBoxForm({ box, onClose }: { box: Box; onClose: () => void }) {
   const {
@@ -90,6 +90,7 @@ function EditBoxForm({ box, onClose }: { box: Box; onClose: () => void }) {
         autoFocus
         aria-invalid={!!errors.description}
         aria-describedby={errors.description && 'box-description-error'}
+        maxLength={500}
         {...register('description')}
       />
       {errors.description && (
@@ -158,12 +159,8 @@ const itemFormSchema = z.object({
     .string()
     .trim()
     .min(1, 'Enter a name.')
-    .max(100, 'Use at most 100 characters.'),
-  description: z
-    .string()
-    .trim()
-    .max(1000, 'Use at most 1000 characters.')
-    .transform((description) => description || null),
+    .max(80, 'Use at most 80 characters.'),
+  description: descriptionSchema,
   quantity: z.int32('Enter a whole number.').min(1, 'Use at least 1.'),
 })
 
@@ -207,6 +204,7 @@ function ItemForm<TData>({
         id="item-name"
         aria-invalid={!!errors.name}
         aria-describedby={errors.name && 'item-name-error'}
+        maxLength={80}
         {...register('name')}
       />
       {errors.name && (
@@ -235,6 +233,7 @@ function ItemForm<TData>({
         id="item-description"
         aria-invalid={!!errors.description}
         aria-describedby={errors.description && 'item-description-error'}
+        maxLength={500}
         {...register('description')}
       />
       {errors.description && (
